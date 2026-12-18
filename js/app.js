@@ -64,6 +64,7 @@ window.addEventListener('beforeunload', (e) => {
 
 /* ---------- Setup ---------- */
 function renderSetup() {
+  if (!engine) return;
   const list = $('player-list');
   list.innerHTML = '';
   engine.players.forEach((p, i) => {
@@ -112,6 +113,7 @@ $('btn-add-player').onclick = () => {
 };
 
 $('btn-remove-player').onclick = () => {
+  if (!engine) return;
   if (engine.players.length <= 2) return alert('Mindestens 2 Spieler');
   engine.removePlayer(engine.players.length - 1);
   renderSetup();
@@ -165,6 +167,7 @@ function pickQuestion() {
 
 /* ---------- Start Game ---------- */
 $('btn-start-game').onclick = async () => {
+  if (!engine) return alert('Spiel wird noch geladen – bitte kurz warten.');
   if (engine.players.length < 2 || engine.players.length > 8) {
     return alert('Bitte 2 bis 8 Spieler eintragen.');
   }
@@ -205,7 +208,8 @@ $('btn-reset-used').onclick = () => {
 };
 $('btn-quit-setup').onclick = () => {
   releaseWakeLock();
-  engine = null;
+  // engine NICHT auf null setzen: renderSetup() braucht die Spielerliste
+  if (engine) engine.phase = PHASES.IDLE;
   $('pause-modal').classList.remove('active');
   showScreen('setup');
   renderSetup();
@@ -708,7 +712,7 @@ function showGameOver() {
 }
 
 $('btn-new-game').onclick = () => {
-  if (engine.players.length >= 2) {
+  if (engine && engine.players.length >= 2) {
     engine.startNewGame();
     engine.setQuestion(pickQuestion());
     showScreen('game');
@@ -749,14 +753,8 @@ function loadSavedGame() {
 
 /* ---------- Init ---------- */
 window.addEventListener('DOMContentLoaded', async () => {
-  try {
-    const res = await fetch('data/questions.json');
-    questions = await res.json();
-  } catch (e) {
-    console.error('Fragen konnten nicht geladen werden', e);
-    questions = [];
-  }
-
+  // Engine zuerst synchron initialisieren (Buttons sind schon klickbar,
+  // bevor der Fragen-Fetch fertig ist – sonst "engine is null" beim Start)
   const restored = loadSavedGame();
   if (!restored) {
     engine = new QuizPokerEngine();
@@ -785,6 +783,15 @@ window.addEventListener('DOMContentLoaded', async () => {
       $('game-message').textContent = 'Willkommen! Drücke "Spiel starten", um zu beginnen.';
     }
     logDebug('Setup angezeigt', 'Spieleranzahl:', engine.players.length);
+  }
+
+  // Fragen erst jetzt laden – Setup/Engine existieren bereits
+  try {
+    const res = await fetch('data/questions.json');
+    questions = await res.json();
+  } catch (e) {
+    console.error('Fragen konnten nicht geladen werden', e);
+    questions = [];
   }
 });
 
