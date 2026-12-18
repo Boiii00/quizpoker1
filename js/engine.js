@@ -1,7 +1,7 @@
 /* ============================================================
    QuizPoker Engine – reine Game-Logik, 0 DOM-Abhängigkeiten
-   State Machine: IDLE -> BLINDS -> PRE_FLOP -> FLOP -> TURN ->
-   RIVER -> SHOWDOWN_INPUT -> SHOWDOWN_REVEAL -> PAYOUT -> ROUND_END
+   State Machine: IDLE -> PRE_FLOP -> FLOP -> TURN -> RIVER ->
+   SHOWDOWN_INPUT -> SHOWDOWN_REVEAL -> PAYOUT -> ROUND_END
    ============================================================ */
 
 const PHASES = {
@@ -27,7 +27,7 @@ class QuizPokerEngine {
     bb = 20,
     categories = [],
     questionTypes = ['all'],
-    blindLevels = null, // null oder Zahl (alle X Runden)
+    blindLevels = null,
     rebuy = true
   } = {}) {
     this.startStack = startStack;
@@ -39,42 +39,54 @@ class QuizPokerEngine {
     this.rebuy = rebuy;
 
     this.players = players.map((p, i) => ({
-      id: p.id || self_cryptoRandomUUID(),
+      id: p.id || this._uuid(),
       name: p.name || 'Spieler',
       color: p.color || '#64748b',
       avatar: p.avatar || '🎭',
       stack: startStack,
-      bet: 0,
+      bet: 0,       // Einsatz in der aktuellen Wettrunde
+      totalBet: 0,  // Gesamteinzahlung in dieser Hand (für Side-Pots)
+      acted: false, // Hat in dieser Wettrunde gehandelt
       status: 'ACTIVE', // ACTIVE, FOLDED, ALL_IN, BUSTED
       answer: null,
       deviation: null,
       seat: i,
-      isDealer: i === 0,
+      isDealer: false,
       isSB: false,
       isBB: false
     }));
 
-    this.dealerIndex = 0;
+    this.dealerIndex = -1;
+    this.sbIndex = -1;
+    this.bbIndex = -1;
     this.phase = PHASES.IDLE;
     this.round = 0;
     this.pot = 0;
     this.sidePots = [];
-    this.currentBet = 0; // höchster Einsatz dieser Wettrunde
+    this.currentBet = 0;
     this.minRaise = bb;
     this.currentPlayerIndex = -1;
     this.question = null;
     this.hintsRevealed = 0;
-    this.actingCount = 0; // Spieler, die in dieser Wettrunde noch handeln müssen
-    this.lastRaiserIndex = -1;
     this.showdownInputs = {};
     this.revealed = false;
     this.potWinners = [];
     this.message = '';
     this.allInAutoReveal = false;
-    this.usedQuestionIds = new Set();
   }
 
-  /* ---------------- Setup / Control ---------------- */
+  /* ---------- Config ---------- */
+  get config() {
+    return {
+      startStack: this.startStack,
+      sb: this.sb,
+      bb: this.bb,
+      categories: this.categories,
+      questionTypes: this.questionTypes,
+      blindLevels: this.blindLevels,
+      rebuy: this.rebuy
+    };
+  }
 
   setConfig(cfg) {
     this.startStack = cfg.startStack ?? this.startStack;
@@ -86,23 +98,26 @@ class QuizPokerEngine {
     this.rebuy = cfg.rebuy ?? this.rebuy;
   }
 
+  _uuid() {
+    return typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+
+  /* ---------- Setup ---------- */
   addPlayer(player) {
     if (this.players.length >= 8) return false;
-    const id = player.id || self_cryptoRandomUUID();
     this.players.push({
-      id,
+      id: player.id || this._uuid(),
       name: player.name || 'Spieler',
       color: player.color || '#64748b',
       avatar: player.avatar || '🎭',
       stack: this.startStack,
-      bet: 0,
+      bet: 0, totalBet: 0, acted: false,
       status: 'ACTIVE',
-      answer: null,
-      deviation: null,
+      answer: null, deviation: null,
       seat: this.players.length,
-      isDealer: false,
-      isSB: false,
-      isBB: false
+      isDealer: false, isSB: false, isBB: false
     });
     return true;
   }
@@ -120,342 +135,329 @@ class QuizPokerEngine {
     return true;
   }
 
+  /* ---------- Game Start / Rounds ---------- */
   startNewGame() {
     this.players.forEach(p => {
       p.stack = this.startStack;
-      p.bet = 0;
-      p.status = p.stack > 0 ? 'ACTIVE' : 'BUSTED';
-      p.answer = null;
-      p.deviation = null;
-      p.isDealer = false;
-      p.isSB = false;
-      p.isBB = false;
+      p.bet = 0; p.totalBet = 0; p.acted = false;
+      p.status = 'ACTIVE';
+      p.answer = null; p.deviation = null;
+      p.isDealer = false; p.isSB = false; p.isBB = false;
     });
-    this.dealerIndex = 0;
+    this.dealerIndex = -1;
     this.round = 0;
-    this.pot = 0;
-    this.sidePots = [];
-    this.currentBet = 0;
-    this.minRaise = this.bb;
+    this.pot = 0; this.sidePots = [];
+    this.currentBet = 0; this.minRaise = this.bb;
+    this.question = null; this.hintsRevealed = 0;
+    this.showdownInputs = {}; this.revealed = false;
+    this.potWinners = []; this.message = '';
     this.currentPlayerIndex = -1;
-    this.question = null;
-    this.hintsRevealed = 0;
-    this.actingCount = 0;
-    this.lastRaiserIndex = -1;
-    this.showdownInputs = {};
-    this.revealed = false;
-    this.potWinners = [];
-    this.message = '';
     this.allInAutoReveal = false;
-    this._assignButtons();
     this.nextRound();
   }
 
   nextRound() {
-    // Blinds / Dealer Rotation
     this.round++;
     this._maybeLevelBlinds();
+
+    this.players.forEach(p => {
+      if (p.status !== 'BUSTED') {
+        p.bet = 0; p.totalBet = 0; p.acted = false;
+        p.status = p.stack > 0 ? 'ACTIVE' : 'BUSTED';
+        p.answer = null; p.deviation = null;
+      }
+      p.isDealer = false; p.isSB = false; p.isBB = false;
+    });
+
+    this.pot = 0; this.sidePots = [];
+    this.currentBet = 0; this.minRaise = this.bb;
+    this.question = null; this.hintsRevealed = 0;
+    this.showdownInputs = {}; this.revealed = false;
+    this.potWinners = []; this.message = '';
+    this.currentPlayerIndex = -1;
+    this.allInAutoReveal = false;
+
     this._assignButtons();
     this._postBlinds();
 
-    this.phase = PHASES.BLINDS;
-    this.pot = 0;
-    this.sidePots = [];
-    this.currentBet = 0;
-    this.minRaise = this.bb;
-    this.hintsRevealed = 0;
-    this.question = null;
-    this.showdownInputs = {};
-    this.revealed = false;
-    this.potWinners = [];
-    this.allInAutoReveal = false;
-    this.message = 'Blinds gesetzt';
-
-    // Reset Round-Bet for all active
-    this.players.forEach(p => { if (p.status !== 'BUSTED') { p.bet = 0; p.status = 'ACTIVE'; p.answer = null; p.deviation = null; } });
-
-    // Determine first actor Pre-Flop
-    this._advanceToNextPhase();
+    this.phase = PHASES.PRE_FLOP;
+    this.message = 'Vor dem Flop';
+    this._setActingPlayer();
   }
 
   _maybeLevelBlinds() {
-    if (!this.blindLevels || this.round % this.blindLevels !== 0) return;
-    this.sb *= 2;
-    this.bb *= 2;
+    if (!this.blindLevels || this.round === 1 || (this.round - 1) % this.blindLevels !== 0) return;
+    this.sb = Math.max(1, Math.floor(this.sb * 2));
+    this.bb = Math.max(2, Math.floor(this.bb * 2));
     this.minRaise = this.bb;
   }
 
   _assignButtons() {
-    const actives = this.players.filter(p => p.status !== 'BUSTED' && p.stack > 0);
-    if (actives.length === 0) return;
-    // find next non-busted dealer clockwise
+    const n = this.players.length;
     let d = this.dealerIndex;
     let tries = 0;
-    while (this.players[d].status === 'BUSTED' || this.players[d].stack === 0) {
-      d = (d + 1) % this.players.length;
+    do {
+      d = (d + 1) % n;
       tries++;
-      if (tries > this.players.length) break;
-    }
+    } while ((this.players[d].status === 'BUSTED' || this.players[d].stack <= 0) && tries <= n);
     this.dealerIndex = d;
-    this.players.forEach(p => { p.isDealer = false; p.isSB = false; p.isBB = false; });
-    this.players[this.dealerIndex].isDealer = true;
 
-    const n = actives.length;
-    if (n === 2) {
-      // Heads-Up: Dealer is SB, other is BB
-      this.players[this.dealerIndex].isSB = true;
-      const other = actives.find(p => p.id !== this.players[this.dealerIndex].id);
+    this.players.forEach(p => { p.isDealer = false; p.isSB = false; p.isBB = false; });
+    this.players[d].isDealer = true;
+
+    const actives = this.players.filter(p => p.status !== 'BUSTED' && p.stack > 0);
+    if (actives.length === 2) {
+      // Heads-Up: Dealer ist Small Blind
+      this.players[d].isSB = true;
+      this.sbIndex = d;
+      const other = actives.find(p => p.id !== this.players[d].id);
+      this.bbIndex = this.players.indexOf(other);
       other.isBB = true;
-      this.sbIndex = this.dealerIndex;
-      this.bbIndex = this.players.findIndex(p => p.id === other.id);
     } else {
-      let sbIdx = (this.dealerIndex + 1) % this.players.length;
-      while (this.players[sbIdx].status === 'BUSTED' || this.players[sbIdx].stack === 0) sbIdx = (sbIdx + 1) % this.players.length;
-      let bbIdx = (sbIdx + 1) % this.players.length;
-      while (this.players[bbIdx].status === 'BUSTED' || this.players[bbIdx].stack === 0) bbIdx = (bbIdx + 1) % this.players.length;
-      this.players[sbIdx].isSB = true;
-      this.players[bbIdx].isBB = true;
-      this.sbIndex = sbIdx;
-      this.bbIndex = bbIdx;
+      let sb = (d + 1) % n;
+      let guard = 0;
+      while ((this.players[sb].status === 'BUSTED' || this.players[sb].stack <= 0) && guard++ < n) sb = (sb + 1) % n;
+      let bb = (sb + 1) % n;
+      guard = 0;
+      while ((this.players[bb].status === 'BUSTED' || this.players[bb].stack <= 0) && guard++ < n) bb = (bb + 1) % n;
+      this.players[sb].isSB = true;
+      this.players[bb].isBB = true;
+      this.sbIndex = sb;
+      this.bbIndex = bb;
     }
   }
 
   _postBlinds() {
-    // Post SB
-    if (this.sbIndex >= 0) {
-      const p = this.players[this.sbIndex];
-      const amt = Math.min(this.sb, p.stack);
-      p.stack -= amt; p.bet += amt;
+    const post = (idx, amt) => {
+      if (idx < 0 || idx >= this.players.length) return;
+      const p = this.players[idx];
+      if (p.status === 'BUSTED') return;
+      const pay = Math.min(amt, p.stack);
+      p.stack -= pay;
+      p.bet += pay;
+      p.totalBet += pay;
+      this.pot += pay;
       if (p.stack === 0) p.status = 'ALL_IN';
-      this.pot += amt;
-    }
-    // Post BB
-    if (this.bbIndex >= 0) {
-      const p = this.players[this.bbIndex];
-      const amt = Math.min(this.bb, p.stack);
-      p.stack -= amt; p.bet += amt;
-      if (p.stack === 0) p.status = 'ALL_IN';
-      this.pot += amt;
-    }
+    };
+    post(this.sbIndex, this.sb);
+    post(this.bbIndex, this.bb);
     this.currentBet = this.bb;
     this.minRaise = this.bb;
   }
 
-  /* ---------------- Phase transitions ---------------- */
-
-  _advanceToNextPhase() {
-    switch (this.phase) {
-      case PHASES.IDLE:
-        this.phase = PHASES.PRE_FLOP;
-        this._drawQuestion();
-        break;
-      case PHASES.BLINDS:
-        this.phase = PHASES.PRE_FLOP;
-        this._drawQuestion();
-        break;
-      case PHASES.PRE_FLOP:
-        this.phase = PHASES.FLOP;
-        this._revealHint(1);
-        break;
-      case PHASES.FLOP:
-        this.phase = PHASES.TURN;
-        this._revealHint(2);
-        break;
-      case PHASES.TURN:
-        this.phase = PHASES.RIVER;
-        this._revealHint(3);
-        break;
-      case PHASES.RIVER:
-        this._enterShowdownInput();
-        break;
-      default:
-        break;
-    }
-    this._setActingPlayer();
-  }
-
-  _drawQuestion() {
-    // expects external callback to assign question; engine just marks phase ready
-    this.message = 'Wettrunde läuft';
-  }
-
-  setQuestion(q) {
-    this.question = q;
-    this.hintsRevealed = 0;
-    this.message = q ? 'Frage gezogen' : 'Keine Frage';
-  }
-
-  _revealHint(n) {
-    if (this.hintsRevealed >= n) return;
-    this.hintsRevealed = n;
-    this.message = `Hinweis ${n} aufgedeckt`;
-  }
-
-  revealAllHints() {
-    this.hintsRevealed = 3;
-    this.message = 'Alle Hinweise aufgedeckt';
-  }
-
-  /* ---------------- Betting ---------------- */
-
-  _activePlayers() {
-    return this.players.filter(p => p.status === 'ACTIVE' || p.status === 'ALL_IN');
-  }
-
+  /* ---------- Player helpers ---------- */
   _nonFolded() {
     return this.players.filter(p => p.status !== 'FOLDED' && p.status !== 'BUSTED');
   }
 
-  _isBettingRoundOver() {
-    const active = this._nonFolded();
-    // Everyone who can act has either matched currentBet or is all-in/folded
-    for (const p of active) {
-      if (p.status === 'ACTIVE' && p.bet < this.currentBet) return false;
+  _activePlayers() {
+    return this.players.filter(p => p.status === 'ACTIVE');
+  }
+
+  _afterAction() {
+    if (this._nonFolded().length <= 1) { this._endByFold(); return; }
+
+    const nonFolded = this._nonFolded();
+    if (nonFolded.every(p => p.status === 'ALL_IN')) {
+      // Sonderfall: Alle All-in vor dem River -> Showdown direkt
+      this._runToShowdown();
+      return;
     }
-    // If only one non-folded remains, round over
-    if (active.length <= 1) return true;
-    // Check if all remaining are all-in
-    const allIn = active.every(p => p.status === 'ALL_IN');
-    if (allIn) return true;
-    return true;
+
+    const active = nonFolded.filter(p => p.status === 'ACTIVE');
+    const allDone = active.length > 0 && active.every(p => p.acted && p.bet === this.currentBet);
+    if (allDone) {
+      this._finishBettingRound();
+      return;
+    }
+    this._setActingPlayer();
   }
 
   _setActingPlayer() {
-    // determine first actor based on phase
-    let idx = -1;
-    const n = this.players.length;
+    if (this._nonFolded().length <= 1) { this._endByFold(); return; }
+    if (this._nonFolded().every(p => p.status === 'ALL_IN')) { this._runToShowdown(); return; }
 
+    const n = this.players.length;
+    let start;
     if (this.phase === PHASES.PRE_FLOP) {
-      // UTG: left of BB
-      idx = (this.bbIndex + 1) % n;
-      // heads-up special: dealer (SB) acts first pre-flop
       if (this._nonFolded().length === 2) {
-        idx = this.dealerIndex;
+        start = this.dealerIndex; // Heads-Up: Dealer handelt zuerst
+      } else {
+        start = (this.bbIndex + 1) % n;
       }
     } else {
-      // post-flop: first active left of dealer
-      idx = (this.dealerIndex + 1) % n;
+      start = (this.dealerIndex + 1) % n;
     }
 
-    // skip folded/busted/all-in until we find an ACTIVE player who still needs to act
-    // But if all active are all-in, no actor.
-    const nonFolded = this._nonFolded();
-    if (nonFolded.length <= 1) {
-      this.currentPlayerIndex = -1;
-      this._finishBettingRound();
-      return;
-    }
-    if (nonFolded.every(p => p.status === 'ALL_IN')) {
-      this.currentPlayerIndex = -1;
-      this._finishBettingRound();
-      return;
-    }
-
-    // find next ACTIVE player with bet < currentBet starting from idx
-    let start = idx;
-    let tries = 0;
-    while (tries < n) {
-      const p = this.players[start];
-      if (p.status === 'ACTIVE' && p.bet < this.currentBet) {
-        this.currentPlayerIndex = start;
-        this.actingCount = this._countActors();
+    let idx = start;
+    for (let i = 0; i < n; i++) {
+      const p = this.players[idx];
+      if (p.status === 'ACTIVE' && (!p.acted || p.bet < this.currentBet)) {
+        this.currentPlayerIndex = idx;
         return;
       }
-      start = (start + 1) % n;
-      tries++;
+      idx = (idx + 1) % n;
     }
-    // no one needs to act -> round over
+
     this.currentPlayerIndex = -1;
     this._finishBettingRound();
   }
 
-  _countActors() {
-    return this._nonFolded().filter(p => p.status === 'ACTIVE' && p.bet < this.currentBet).length;
-  }
-
-  _finishBettingRound() {
-    // reset bets for next street? In poker, bets stay in pot; currentBet resets to 0 for next round, player bets carry as pot contributions.
-    // Here we keep p.bet as total contributed this round; currentBet resets at next phase.
-    this.currentBet = 0;
-    this.minRaise = this.bb;
-    this._advanceToNextPhase();
-  }
-
-  /* Returns {ok, error} */
+  /* ---------- Action API ---------- */
   playerAction(playerId, action, amount = 0) {
-    const p = this.players.find(x => x.id === playerId);
-    if (!p) return { ok: false, error: 'Spieler nicht gefunden' };
-    if (this.currentPlayerIndex < 0 || this.players[this.currentPlayerIndex].id !== playerId) {
-      return { ok: false, error: 'Nicht am Zug' };
-    }
+    if (this.currentPlayerIndex < 0) return { ok: false, error: 'Kein Spieler am Zug' };
+    const p = this.players[this.currentPlayerIndex];
+    if (p.id !== playerId) return { ok: false, error: 'Nicht am Zug' };
     if (p.status !== 'ACTIVE') return { ok: false, error: 'Spieler nicht aktiv' };
 
-    const nonFolded = this._nonFolded();
     const toCall = this.currentBet - p.bet;
 
     switch (action) {
       case ACTIONS.FOLD:
         p.status = 'FOLDED';
+        p.acted = true;
         break;
+
       case ACTIONS.CHECK:
-        if (toCall > 0) return { ok: false, error: 'Check nicht möglich, Einsatz offen' };
+        if (toCall > 0) return { ok: false, error: 'Check nicht möglich' };
+        p.acted = true;
         break;
+
       case ACTIONS.CALL: {
         const pay = Math.min(toCall, p.stack);
-        p.stack -= pay; p.bet += pay; this.pot += pay;
+        p.stack -= pay;
+        p.bet += pay;
+        p.totalBet += pay;
+        this.pot += pay;
         if (p.stack === 0) p.status = 'ALL_IN';
+        p.acted = true;
         break;
       }
+
       case ACTIONS.RAISE: {
-        const raiseAmt = Math.max(amount, this.minRaise);
-        const totalNeeded = toCall + raiseAmt;
-        const pay = Math.min(totalNeeded, p.stack);
-        p.stack -= pay; p.bet += pay; this.pot += pay;
+        // amount = Zielbetrag (raise-to) in dieser Runde
+        const minTarget = this.currentBet + this.minRaise;
+        const target = Math.max(Number(amount) || 0, minTarget);
+        const pay = Math.min(target - p.bet, p.stack);
+        p.stack -= pay;
+        p.bet += pay;
+        p.totalBet += pay;
+        this.pot += pay;
         if (p.stack === 0) p.status = 'ALL_IN';
-        if (raiseAmt > 0 && p.bet > this.currentBet) {
+        if (p.bet > this.currentBet) {
+          this.minRaise = Math.max(this.bb, p.bet - this.currentBet);
           this.currentBet = p.bet;
-          this.minRaise = Math.max(this.bb, p.bet - (this.currentBet - raiseAmt)); // simplified: last raise increment
-          this.lastRaiserIndex = this.players.findIndex(x => x.id === playerId);
         }
+        p.acted = true;
         break;
       }
+
       case ACTIONS.ALL_IN: {
         const pay = p.stack;
-        p.stack = 0; p.bet += pay; this.pot += pay; p.status = 'ALL_IN';
+        p.stack = 0;
+        p.bet += pay;
+        p.totalBet += pay;
+        this.pot += pay;
+        p.status = 'ALL_IN';
         if (p.bet > this.currentBet) {
+          this.minRaise = Math.max(this.bb, p.bet - this.currentBet);
           this.currentBet = p.bet;
-          this.minRaise = Math.max(this.bb, p.bet - (this.currentBet - (this.currentBet - p.bet)));
-          this.lastRaiserIndex = this.players.findIndex(x => x.id === playerId);
         }
+        p.acted = true;
         break;
       }
+
       default:
         return { ok: false, error: 'Unbekannte Aktion' };
     }
 
-    // After action, check if round over
-    if (this._isBettingRoundOver()) {
-      this.currentPlayerIndex = -1;
-      // check side-pot all-in auto reveal for river
-      if (this.phase === PHASES.RIVER) {
-        this._enterShowdownInput();
-      } else {
-        this._finishBettingRound();
-      }
-    } else {
-      this._setActingPlayer();
-    }
+    this._afterAction();
     return { ok: true, player: p, phase: this.phase };
   }
 
-  /* ---------------- Showdown ---------------- */
+  _finishBettingRound() {
+    this.players.forEach(p => { p.bet = 0; p.acted = false; });
+    this.currentBet = 0;
+    this.minRaise = this.bb;
+    this.currentPlayerIndex = -1;
+
+    if (this.phase === PHASES.RIVER) {
+      this._enterShowdownInput();
+      return;
+    }
+    this._advanceToNextPhase();
+  }
+
+  _advanceToNextPhase() {
+    switch (this.phase) {
+      case PHASES.PRE_FLOP:
+        this.phase = PHASES.FLOP;
+        this.hintsRevealed = 1;
+        this.message = 'Flop – Hinweis 1';
+        break;
+      case PHASES.FLOP:
+        this.phase = PHASES.TURN;
+        this.hintsRevealed = 2;
+        this.message = 'Turn – Hinweis 2';
+        break;
+      case PHASES.TURN:
+        this.phase = PHASES.RIVER;
+        this.hintsRevealed = 3;
+        this.message = 'River – Hinweis 3';
+        break;
+      default:
+        return;
+    }
+    this._setActingPlayer();
+  }
+
+  _runToShowdown() {
+    // Alle All-in (oder nur noch 1 mit Chips) -> direkt Showdown
+    this.hintsRevealed = 3;
+    this.allInAutoReveal = true;
+    this._enterShowdownInput();
+  }
 
   _enterShowdownInput() {
+    this.hintsRevealed = 3;
     this.phase = PHASES.SHOWDOWN_INPUT;
-    this.revealed = false;
-    this.potWinners = [];
     this.currentPlayerIndex = -1;
-    this.message = 'Geheimer Showdown – Einsätze einsetzen';
+    this.showdownInputs = {};
+    this.players.forEach(p => {
+      if (p.status === 'ACTIVE' || p.status === 'ALL_IN') {
+        p.answer = null;
+        p.deviation = null;
+      }
+    });
+    this.message = 'Geheimer Showdown – Antworten eingeben';
+  }
+
+  /* ---------- Fold-Sieg ---------- */
+  _endByFold() {
+    const remaining = this._nonFolded();
+    if (remaining.length === 1) {
+      const w = remaining[0];
+      w.stack += this.pot;
+      this.potWinners = [{
+        potIndex: 0,
+        amount: this.pot,
+        eligible: [w.id],
+        winners: [{ playerId: w.id, amount: this.pot }]
+      }];
+    }
+    this.hintsRevealed = 3;
+    this.revealed = true;
+    this.phase = PHASES.ROUND_END;
+    this.currentPlayerIndex = -1;
+    this.message = remaining.length === 1
+      ? 'Alle gefoldet – ' + remaining[0].name + ' gewinnt den Pot'
+      : 'Runde beendet';
+  }
+
+  /* ---------- Showdown ---------- */
+  setQuestion(q) {
+    this.question = q;
+    this.hintsRevealed = 0;
   }
 
   setShowdownInput(playerId, answer) {
@@ -470,8 +472,8 @@ class QuizPokerEngine {
   _calculateDeviation(p) {
     if (!this.question) return;
     if (this.question.type === 'estimate') {
-      const val = parseFloat(String(this.showdownInputs[p.id]));
-      const ans = this.question.answer;
+      const val = parseFloat(String(this.showdownInputs[p.id]).replace(',', '.'));
+      const ans = Number(this.question.answer);
       p.deviation = isNaN(val) ? Infinity : Math.abs(val - ans);
     } else {
       p.deviation = String(this.showdownInputs[p.id]) === String(this.question.answer) ? 0 : 1;
@@ -479,102 +481,98 @@ class QuizPokerEngine {
   }
 
   revealAnswers() {
-    this.phase = PHASES.SHOWDOWN_REVEAL;
+    if (!this.question) return [];
+    this.players.forEach(p => {
+      if (p.status === 'ACTIVE' || p.status === 'ALL_IN') {
+        this._calculateDeviation(p);
+      }
+    });
     this.revealed = true;
-    this.potWinners = this._computePayouts();
-    this.message = 'Auswertung';
+    this._computePayouts();
     return this.potWinners;
   }
 
   _computePayouts() {
-    // Build side pots based on bets of non-folded players
-    const participants = this._nonFolded(); // includes all-in & active who didn't fold
-    if (participants.length === 0) return [];
-
-    // Sort by bet ascending
-    const sorted = [...participants].sort((a, b) => a.bet - b.bet);
+    const players = this.players;
+    const levels = [...new Set(players.map(p => p.totalBet).filter(b => b > 0))].sort((a, b) => a - b);
     const pots = [];
     let prev = 0;
-    for (let i = 0; i < sorted.length; i++) {
-      const cur = sorted[i].bet;
-      if (cur <= prev) continue;
-      const diff = cur - prev;
-      const eligible = sorted.slice(i).filter(p => p.status !== 'FOLDED'); // players with bet >= cur
-      pots.push({ amount: diff * eligible.length, eligible: eligible.map(p => p.id), level: cur });
-      prev = cur;
+    for (const level of levels) {
+      const diff = level - prev;
+      const contributors = players.filter(p => p.totalBet >= level);
+      const amount = diff * contributors.length;
+      const eligible = contributors.filter(p => p.status !== 'FOLDED' && p.status !== 'BUSTED');
+      if (eligible.length > 0) {
+        pots.push({ amount, eligible: eligible.map(p => p.id), level });
+      }
+      prev = level;
     }
 
-    // Determine winner(s) per pot
     const results = [];
-    for (const pot of pots) {
-      const eligibleIds = pot.eligible;
-      const eligiblePlayers = this.players.filter(p => eligibleIds.includes(p.id));
-      // find best deviation among eligible
+    for (let i = 0; i < pots.length; i++) {
+      const pot = pots[i];
+      const eligiblePlayers = players.filter(p => pot.eligible.includes(p.id));
       let best = Infinity;
       for (const p of eligiblePlayers) {
         const d = p.deviation == null ? Infinity : p.deviation;
         if (d < best) best = d;
       }
       const winners = eligiblePlayers.filter(p => (p.deviation == null ? Infinity : p.deviation) === best);
-      const split = Math.floor(pot.amount / winners.length);
+      if (winners.length === 0) continue;
+
+      const share = Math.floor(pot.amount / winners.length);
       const rest = pot.amount % winners.length;
 
-      // order winners by seat relative to dealer for odd chip
-      const dealerIdx = this.dealerIndex;
+      // Restchip an den Spieler, der dem Dealer links am nächsten sitzt
       const ordered = [...winners].sort((a, b) => {
-        const da = (a.seat - dealerIdx + this.players.length) % this.players.length;
-        const db = (b.seat - dealerIdx + this.players.length) % this.players.length;
+        const da = (a.seat - this.dealerIndex + players.length) % players.length;
+        const db = (b.seat - this.dealerIndex + players.length) % players.length;
         return da - db;
       });
 
-      let restGiven = false;
-      const winnerEntries = [];
-      for (let w = 0; w < winners.length; w++) {
-        let amt = split;
-        if (!restGiven && w === 0 && rest > 0) { amt += rest; restGiven = true; }
-        winnerEntries.push({ playerId: winners[w].id, amount: amt, seat: winners[w].seat });
-      }
-      results.push({ potIndex: pots.indexOf(pot), amount: pot.amount, eligible: eligibleIds, winners: winnerEntries });
+      const entries = [];
+      ordered.forEach((w, idx) => {
+        let amt = share;
+        if (idx === 0) amt += rest;
+        w.stack += amt;
+        entries.push({ playerId: w.id, amount: amt });
+      });
+
+      results.push({ potIndex: i, amount: pot.amount, eligible: pot.eligible, winners: entries });
     }
 
-    // Apply stacks
-    for (const r of results) {
-      for (const w of r.winners) {
-        const p = this.players.find(x => x.id === w.playerId);
-        p.stack += w.amount;
-      }
-    }
-
-    // Mark statuses: active players remain active unless busted (shouldn't happen after payout)
-    this.phase = PHASES.PAYOUT;
+    this.potWinners = results;
+    this.phase = PHASES.SHOWDOWN_REVEAL;
     return results;
   }
 
-  /* ---------------- Round end / Rebuy ---------------- */
-
+  /* ---------- Round end ---------- */
   endRound() {
     this.phase = PHASES.ROUND_END;
-    this._resetRoundBets();
+    this.players.forEach(p => {
+      p.bet = 0;
+      p.totalBet = 0;
+      p.acted = false;
+      if (p.stack <= 0) p.status = 'BUSTED';
+      else if (p.status === 'ALL_IN') p.status = 'ACTIVE';
+    });
+    this.currentBet = 0;
+    this.minRaise = this.bb;
+    this.pot = 0;
+    this.sidePots = [];
+    this.potWinners = [];
+    this.showdownInputs = {};
+    this.revealed = false;
+    this.hintsRevealed = 0;
+    this.question = null;
+    this.currentPlayerIndex = -1;
     return this.players.map(p => ({ id: p.id, name: p.name, stack: p.stack, status: p.status }));
   }
 
-  _resetRoundBets() {
-    this.players.forEach(p => { p.bet = 0; if (p.stack === 0) p.status = 'BUSTED'; else if (p.status === 'ALL_IN') p.status = 'ACTIVE'; });
-    this.currentBet = 0;
-    this.minRaise = this.bb;
-    this.sidePots = [];
-    this.pot = 0;
-    this.potWinners = [];
-    this.revealed = false;
-    this.showdownInputs = {};
-    this.hintsRevealed = 0;
-  }
-
   rebuyPlayer(playerId) {
-    const p = this.players.find(x => x.id === playerId);
-    if (!p) return false;
-    if (p.status !== 'BUSTED') return false;
     if (!this.rebuy) return false;
+    const p = this.players.find(x => x.id === playerId);
+    if (!p || p.status !== 'BUSTED') return false;
     p.stack = this.startStack;
     p.status = 'ACTIVE';
     p.answer = null;
@@ -583,16 +581,15 @@ class QuizPokerEngine {
   }
 
   isGameOver() {
-    const actives = this.players.filter(p => p.status !== 'BUSTED');
-    return actives.length <= 1;
+    return this.players.filter(p => p.status !== 'BUSTED').length <= 1;
   }
 
   getWinner() {
-    const actives = this.players.filter(p => p.status !== 'BUSTED');
-    if (actives.length === 1) return actives[0];
-    return null;
+    const alive = this.players.filter(p => p.status !== 'BUSTED');
+    return alive.length === 1 ? alive[0] : null;
   }
 
+  /* ---------- Persistence ---------- */
   getState() {
     return {
       phase: this.phase,
@@ -612,50 +609,51 @@ class QuizPokerEngine {
       revealed: this.revealed,
       potWinners: this.potWinners,
       message: this.message,
-      config: {
-        startStack: this.startStack, sb: this.sb, bb: this.bb,
-        categories: this.categories, questionTypes: this.questionTypes,
-        blindLevels: this.blindLevels, rebuy: this.rebuy
-      }
+      allInAutoReveal: this.allInAutoReveal,
+      config: this.config
     };
   }
 
   loadState(state) {
     this.phase = state.phase;
     this.round = state.round;
-    this.dealerIndex = state.dealerIndex;
-    this.sbIndex = state.sbIndex;
-    this.bbIndex = state.bbIndex;
-    this.pot = state.pot;
-    this.sidePots = state.sidePots;
-    this.currentBet = state.currentBet;
-    this.minRaise = state.minRaise;
-    this.currentPlayerIndex = state.currentPlayerIndex;
-    this.question = state.question;
-    this.hintsRevealed = state.hintsRevealed;
-    this.showdownInputs = state.showdownInputs;
-    this.revealed = state.revealed;
-    this.potWinners = state.potWinners;
-    this.message = state.message;
+    this.dealerIndex = state.dealerIndex ?? -1;
+    this.sbIndex = state.sbIndex ?? -1;
+    this.bbIndex = state.bbIndex ?? -1;
+    this.pot = state.pot ?? 0;
+    this.sidePots = state.sidePots || [];
+    this.currentBet = state.currentBet ?? 0;
+    this.minRaise = state.minRaise ?? this.bb;
+    this.currentPlayerIndex = state.currentPlayerIndex ?? -1;
+    this.question = state.question || null;
+    this.hintsRevealed = state.hintsRevealed ?? 0;
+    this.showdownInputs = state.showdownInputs || {};
+    this.revealed = !!state.revealed;
+    this.potWinners = state.potWinners || [];
+    this.message = state.message || '';
+    this.allInAutoReveal = !!state.allInAutoReveal;
     if (state.config) this.setConfig(state.config);
-    // restore players fully (preserve references where possible)
-    if (state.players) {
-      this.players = state.players.map((p, i) => {
-        const cur = this.players[i];
-        return cur ? { ...cur, ...p } : p;
-      });
-      // ensure length matches
-      while (this.players.length < state.players.length) this.players.push(state.players[this.players.length]);
+
+    if (Array.isArray(state.players)) {
+      this.players = state.players.map((p, i) => ({
+        bet: 0,
+        totalBet: 0,
+        acted: false,
+        status: 'ACTIVE',
+        answer: null,
+        deviation: null,
+        seat: i,
+        isDealer: false,
+        isSB: false,
+        isBB: false,
+        ...p
+      }));
     }
-    this.usedQuestionIds = state.usedQuestionIds || new Set();
   }
 }
 
-// helper
-function self_cryptoRandomUUID() {
-  return typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+if (typeof window !== 'undefined') {
+  window.QuizPokerEngine = QuizPokerEngine;
+  window.PHASES = PHASES;
+  window.ACTIONS = ACTIONS;
 }
-
-if (typeof window !== 'undefined') window.QuizPokerEngine = QuizPokerEngine;
-if (typeof window !== 'undefined') window.PHASES = PHASES;
-if (typeof window !== 'undefined') window.ACTIONS = ACTIONS;

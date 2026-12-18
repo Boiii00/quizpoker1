@@ -3,14 +3,8 @@
    ============================================================ */
 
 const COLORS = [
-  '#f59e0b', // gold
-  '#ef4444', // rose
-  '#3b82f6', // blue
-  '#10b981', // emerald
-  '#a855f7', // violet
-  '#fb923c', // orange
-  '#84cc16', // lime
-  '#fbbf24'  // amber
+  '#f59e0b', '#ef4444', '#3b82f6', '#10b981',
+  '#a855f7', '#fb923c', '#84cc16', '#fbbf24'
 ];
 
 const AVATARS = ['🎭','🃏','🎲','🎯','🏆','💎','🍀','🔥','🍿','🎸','🚀','👑'];
@@ -21,6 +15,7 @@ let usedIds = new Set();
 let settings = { muted: false, wakeLock: true };
 let wakeLock = null;
 let currentActivePlayerId = null;
+let showdownActive = false;
 
 /* ---------- DOM Refs ---------- */
 const $ = (id) => document.getElementById(id);
@@ -58,7 +53,7 @@ window.addEventListener('beforeunload', (e) => {
   }
 });
 
-/* ---------- Render Setup ---------- */
+/* ---------- Setup ---------- */
 function renderSetup() {
   const list = $('player-list');
   list.innerHTML = '';
@@ -69,13 +64,12 @@ function renderSetup() {
       <div class="player-avatar" style="background:${p.color};color:#000">${p.avatar}</div>
       <div class="player-info">
         <div class="player-name">${escapeHtml(p.name)}</div>
-        <div class="player-meta">Farbe • Platz ${i+1}</div>
+        <div class="player-meta">Farbe • Platz ${i + 1}</div>
       </div>
     `;
     div.onclick = () => editPlayer(i);
     list.appendChild(div);
   });
-  // preselect first
   updateSetupSelection(0);
 }
 
@@ -85,7 +79,7 @@ function updateSetupSelection(index) {
 
 function editPlayer(index) {
   const p = engine.players[index];
-  const name = prompt('Name für Spieler ' + (index+1) + ' (max. 12 Zeichen):', p.name);
+  const name = prompt('Name für Spieler ' + (index + 1) + ' (max. 12 Zeichen):', p.name);
   if (name === null) return;
   const trimmed = name.trim().slice(0, 12) || 'Spieler';
   const color = COLORS[index % COLORS.length];
@@ -96,10 +90,11 @@ function editPlayer(index) {
 
 $('btn-add-player').onclick = () => {
   if (engine.players.length >= 8) return alert('Maximal 8 Spieler');
-  const name = 'Spieler ' + (engine.players.length + 1);
-  const color = COLORS[engine.players.length % COLORS.length];
-  const avatar = AVATARS[engine.players.length % AVATARS.length];
-  engine.addPlayer({ name, color, avatar });
+  engine.addPlayer({
+    name: 'Spieler ' + (engine.players.length + 1),
+    color: COLORS[engine.players.length % COLORS.length],
+    avatar: AVATARS[engine.players.length % AVATARS.length]
+  });
   renderSetup();
 };
 
@@ -109,12 +104,12 @@ $('btn-remove-player').onclick = () => {
   renderSetup();
 };
 
-/* ---------- Config collection ---------- */
 function collectConfig() {
   const blinds = $('cfg-blinds').value.split('/').map(Number);
   const typeEst = $('type-estimate').checked;
   const typeMult = $('type-multiple').checked;
   const onlyEst = $('type-only-estimate').checked;
+
   let questionTypes = ['all'];
   if (onlyEst) questionTypes = ['estimate'];
   else if (typeEst && typeMult) questionTypes = ['all'];
@@ -137,23 +132,42 @@ function collectConfig() {
   };
 }
 
+/* ---------- Question Pool ---------- */
+function pickQuestion() {
+  if (!engine || !questions.length) return null;
+  const cfg = engine.config;
+  const pool = questions.filter(q =>
+    cfg.categories.includes(q.category) &&
+    (cfg.questionTypes.includes('all') || cfg.questionTypes.includes(q.type))
+  );
+  const source = pool.length ? pool : questions;
+  const available = source.filter(q => !usedIds.has(q.id));
+  const list = available.length ? available : source;
+  if (!list.length) return null;
+  const q = list[Math.floor(Math.random() * list.length)];
+  usedIds.add(q.id);
+  storage.saveUsedIds(usedIds);
+  return q;
+}
+
 /* ---------- Start Game ---------- */
 $('btn-start-game').onclick = async () => {
   if (engine.players.length < 2 || engine.players.length > 8) {
     return alert('Bitte 2 bis 8 Spieler eintragen.');
   }
-  const cats = collectConfig().categories;
-  if (cats.length === 0) return alert('Wähle mindestens eine Kategorie.');
-  const types = collectConfig().questionTypes;
-  if (types.length === 0) return alert('Wähle mindestens einen Frage-Typ.');
+  const cfg = collectConfig();
+  if (cfg.categories.length === 0) return alert('Wähle mindestens eine Kategorie.');
+  if (cfg.questionTypes.length === 0) return alert('Wähle mindestens einen Frage-Typ.');
 
   settings = storage.loadSettings();
   audio.mute(settings.muted);
   $('btn-mute').textContent = settings.muted ? '🔇' : '🔊';
 
-  engine.setConfig(collectConfig());
-  await requestWakeLock();
+  engine.setConfig(cfg);
+  engine.startNewGame();
+  engine.setQuestion(pickQuestion());
 
+  await requestWakeLock();
   showScreen('game');
   renderGame();
 };
@@ -164,67 +178,57 @@ $('btn-mute').onclick = () => {
   storage.saveSettings(settings);
 };
 
-$('btn-menu').onclick = () => {
-  $('pause-modal').classList.add('active');
-};
+$('btn-menu').onclick = () => { $('pause-modal').classList.add('active'); };
 $('btn-resume').onclick = () => { $('pause-modal').classList.remove('active'); };
 $('btn-reset-used').onclick = () => {
   usedIds = new Set();
   storage.clearUsedIds();
-  audio.click ? audio.chip() : null;
   $('pause-modal').classList.remove('active');
   alert('Fragen-Verlauf zurückgesetzt.');
 };
 $('btn-quit-setup').onclick = () => {
   releaseWakeLock();
   engine = null;
-  showScreen('setup');
   $('pause-modal').classList.remove('active');
+  showScreen('setup');
+  renderSetup();
 };
 
-/* ---------- Question filtering ---------- */
-function pickQuestion() {
-  const pool = questions.filter(q =>
-    engine.config.categories.includes(q.category) &&
-    (engine.config.questionTypes.includes('all') || engine.config.questionTypes.includes(q.type))
-  );
-  const available = pool.filter(q => !usedIds.has(q.id));
-  const source = available.length > 0 ? available : pool;
-  if (source.length === 0) return null;
-  const q = source[Math.floor(Math.random() * source.length)];
-  usedIds.add(q.id);
-  storage.saveUsedIds(usedIds);
-  return q;
+/* ---------- Render Game ---------- */
+function phaseLabel(p) {
+  const map = {
+    IDLE: 'IDLE', BLINDS: 'BLINDS', PRE_FLOP: 'PRE-FLOP', FLOP: 'FLOP',
+    TURN: 'TURN', RIVER: 'RIVER', SHOWDOWN_INPUT: 'SHOWDOWN',
+    SHOWDOWN_REVEAL: 'ENThÜLLUNG', PAYOUT: 'AUSZAHLUNG', ROUND_END: 'RUNDE ENDE'
+  };
+  return map[p] || p;
 }
 
-/* ---------- Render Game ---------- */
 function renderGame() {
   if (!engine) return;
 
-  // Top bar
   $('badge-phase').textContent = phaseLabel(engine.phase);
   $('badge-round').textContent = 'Runde ' + engine.round;
   updatePotDisplay();
-
-  // Players
   renderPlayers();
 
-  // Center
   const qCard = $('question-card');
   const qText = $('question-text');
   const qMeta = $('question-meta');
   const hints = $('hints-container');
   const river = $('river-options');
+  const bar = $('action-bar');
 
   if (engine.phase === 'IDLE') {
     qCard.classList.add('hidden');
     hints.classList.add('hidden');
     river.classList.add('hidden');
-    $('action-bar').classList.add('hidden');
+    bar.classList.add('hidden');
     $('game-message').textContent = 'Warte auf Spielstart';
     return;
   }
 
+  // Question card
   if (engine.question) {
     qCard.classList.remove('hidden');
     qText.textContent = engine.question.question;
@@ -237,8 +241,8 @@ function renderGame() {
     qCard.classList.add('hidden');
   }
 
-  // Hints reveal state
-  [...$('hints-container').children].forEach((slot, i) => {
+  // Hints
+  [...hints.children].forEach((slot, i) => {
     const num = i + 1;
     const front = slot.querySelector('.hint-front');
     const back = slot.querySelector('.hint-back');
@@ -249,7 +253,6 @@ function renderGame() {
       }
       front.classList.remove('hidden');
       back.classList.add('hidden');
-      if (engine.hintsRevealed === num && num <= 3) slot.classList.add('wobble');
     } else {
       slot.classList.remove('revealed', 'wobble');
       front.classList.add('hidden');
@@ -257,10 +260,10 @@ function renderGame() {
     }
   });
 
-  // River MC options only at RIVER
+  // Multiple-Choice options appear only on the River
   if (engine.phase === 'RIVER' && engine.question && engine.question.type === 'multiple_choice') {
     river.classList.remove('hidden');
-    ['A','B','C','D'].forEach((letter, i) => {
+    ['A', 'B', 'C', 'D'].forEach((letter, i) => {
       const el = river.querySelector('#opt-' + letter);
       el.textContent = letter + '. ' + (engine.question.options[i] || '');
     });
@@ -270,8 +273,8 @@ function renderGame() {
 
   // Action bar
   currentActivePlayerId = engine.currentPlayerIndex >= 0 ? engine.players[engine.currentPlayerIndex].id : null;
-  const bar = $('action-bar');
-  if (engine.phase === 'PRE_FLOP' || engine.phase === 'FLOP' || engine.phase === 'TURN' || engine.phase === 'RIVER') {
+  const bettingPhase = ['PRE_FLOP', 'FLOP', 'TURN', 'RIVER'].includes(engine.phase);
+  if (bettingPhase) {
     bar.classList.remove('hidden');
     updateActionButtons();
   } else {
@@ -280,29 +283,24 @@ function renderGame() {
   }
 
   // Message
-  $('game-message').textContent = engine.message;
-}
+  $('game-message').textContent = engine.message || '';
 
-function phaseLabel(p) {
-  const map = {
-    IDLE: 'IDLE',
-    BLINDS: 'BLINDS',
-    PRE_FLOP: 'PRE-FLOP',
-    FLOP: 'FLOP',
-    TURN: 'TURN',
-    RIVER: 'RIVER',
-    SHOWDOWN_INPUT: 'SHOWDOWN',
-    SHOWDOWN_REVEAL: 'ENThÜLLUNG',
-    PAYOUT: 'AUSZAHLUNG',
-    ROUND_END: 'RUNDE ENDE'
-  };
-  return map[p] || p;
+  // Showdown / Fold-End states
+  if (engine.phase === 'SHOWDOWN_INPUT') {
+    if (!showdownActive && !$('privacy-gate').classList.contains('active') && !$('input-panel').classList.contains('active')) {
+      startShowdown();
+    }
+  } else if (engine.phase === 'ROUND_END') {
+    if (!$('showdown-reveal').classList.contains('active')) {
+      showFoldResult();
+    }
+  }
 }
 
 function renderPlayers() {
   const container = $('players-container');
   container.innerHTML = '';
-  engine.players.forEach((p, i) => {
+  engine.players.forEach((p) => {
     const div = document.createElement('div');
     div.className = 'player-seat' +
       (p.id === currentActivePlayerId ? ' active-turn' : '') +
@@ -334,84 +332,124 @@ function updatePotDisplay() {
   if (engine.sidePots && engine.sidePots.length > 0) {
     html += ' <span class="sidepot-hint">+ ' + engine.sidePots.map(sp => sp.amount.toLocaleString()).join(' + ') + '</span>';
   }
-  $('pot-amount').textContent = html;
+  $('pot-amount').innerHTML = html;
 }
 
 function updateActionButtons() {
-  const p = engine.players[engine.currentPlayerIndex];
-  const toCall = engine.currentBet - (p ? p.bet : 0);
-  const canCheck = toCall === 0;
-  const canCall = toCall > 0;
-
-  $('btn-fold').disabled = false;
-  $('btn-check-call').disabled = false;
-  $('btn-check-call').textContent = canCheck ? 'Check' : ('Call ' + toCall.toLocaleString());
-  $('btn-raise').disabled = p && p.stack <= 0;
-  $('btn-allin').disabled = p && p.stack <= 0;
-
-  if (!p || p.status !== 'ACTIVE') {
+  const p = engine.currentPlayerIndex >= 0 ? engine.players[engine.currentPlayerIndex] : null;
+  if (!p) {
     $('btn-fold').disabled = true;
     $('btn-check-call').disabled = true;
     $('btn-raise').disabled = true;
     $('btn-allin').disabled = true;
+    return;
   }
+  const toCall = engine.currentBet - p.bet;
+  $('btn-fold').disabled = false;
+  $('btn-check-call').disabled = false;
+  $('btn-check-call').innerHTML = toCall === 0 ? 'Check' : ('Call<br><span class="sub">' + toCall.toLocaleString() + '</span>');
+  $('btn-raise').disabled = p.stack <= 0;
+  $('btn-allin').disabled = p.stack <= 0;
 }
 
 /* ---------- Betting Actions ---------- */
-$('btn-fold').onclick = () => {
-  audio.fold();
-  act(ACTIONS.FOLD);
-};
+$('btn-fold').onclick = () => { audio.fold(); act(ACTIONS.FOLD); };
 $('btn-check-call').onclick = () => {
   const p = engine.players[engine.currentPlayerIndex];
+  if (!p) return;
   const toCall = engine.currentBet - p.bet;
-  if (toCall === 0) { audio.chip(); act(ACTIONS.CHECK); }
-  else { audio.chip(); act(ACTIONS.CALL); }
+  audio.chip();
+  act(toCall === 0 ? ACTIONS.CHECK : ACTIONS.CALL);
 };
 $('btn-raise').onclick = () => {
+  const p = engine.players[engine.currentPlayerIndex];
+  if (!p) return;
   audio.chip();
   $('raise-overlay').classList.remove('hidden');
   initRaiseSlider();
 };
-$('btn-allin').onclick = () => { act(ACTIONS.ALL_IN); };
+$('btn-allin').onclick = () => { audio.allin(); act(ACTIONS.ALL_IN); };
 
 function initRaiseSlider() {
   const p = engine.players[engine.currentPlayerIndex];
+  const toCall = engine.currentBet - p.bet;
+  const minTarget = engine.currentBet + engine.minRaise;
+  const maxTarget = p.bet + p.stack; // All-in als Ziel
   const range = $('raise-range');
   const val = $('raise-val');
-  const maxRaise = p.stack; // all-in max
-  const toCall = engine.currentBet - p.bet;
-  const minRaiseTotal = toCall + engine.minRaise;
-  const maxPossible = Math.min(maxRaise, minRaiseTotal + Math.floor((p.stack - toCall) / 1)); // simplify: allow slider 0..stack-toCall as raise amount
 
-  range.min = 0;
-  range.max = Math.max(0, p.stack - toCall);
-  range.value = Math.min(engine.minRaise, range.max);
-  val.textContent = range.value + ' Chips';
+  range.min = minTarget;
+  range.max = Math.max(minTarget, maxTarget);
+  range.step = 1;
+  range.value = Math.min(range.max, minTarget);
+  val.textContent = Number(range.value).toLocaleString() + ' Chips';
 
-  range.oninput = () => val.textContent = range.value + ' Chips';
+  range.oninput = () => { val.textContent = Number(range.value).toLocaleString() + ' Chips'; };
 
   $('btn-raise-confirm').onclick = () => {
-    const raiseAmt = parseInt(range.value) || 0;
-    if (raiseAmt === 0) { act(ACTIONS.CALL); $('raise-overlay').classList.add('hidden'); return; }
-    act(ACTIONS.RAISE, raiseAmt);
+    const target = parseInt(range.value) || minTarget;
+    audio.chip();
     $('raise-overlay').classList.add('hidden');
+    act(ACTIONS.RAISE, target);
   };
   $('btn-raise-cancel').onclick = () => $('raise-overlay').classList.add('hidden');
+
+  // Presets
+  document.querySelectorAll('.chip-preset').forEach(btn => {
+    btn.onclick = () => {
+      const kind = btn.dataset.amt;
+      let target = minTarget;
+      if (kind === 'bb') target = engine.currentBet + engine.bb;
+      else if (kind === 'half') target = engine.currentBet + Math.floor(engine.pot / 2);
+      else if (kind === 'pot') target = engine.currentBet + engine.pot;
+      else if (kind === 'allin') target = maxTarget;
+      target = Math.max(minTarget, Math.min(maxTarget, target));
+      range.value = target;
+      val.textContent = target.toLocaleString() + ' Chips';
+    };
+  });
 }
 
 function act(action, amount = 0) {
   const res = engine.playerAction(currentActivePlayerId, action, amount);
   if (!res.ok) {
     audio.error();
+    $('game-message').textContent = res.error || 'Aktion nicht möglich';
     return;
   }
-  audio.chip();
   saveState();
   renderGame();
+  if (engine.phase === 'SHOWDOWN_INPUT') {
+    startShowdown();
+  }
 }
 
-/* ---------- Privacy Gate / Showdown Input ---------- */
+/* ---------- Showdown Flow ---------- */
+function startShowdown() {
+  if (showdownActive) return;
+  const next = findFirstShowdownPlayer();
+  if (!next) {
+    showReveal();
+    return;
+  }
+  showdownActive = true;
+  openPrivacyGate(next.id);
+}
+
+function findFirstShowdownPlayer() {
+  // Reihenfolge: links vom Dealer beginnend
+  const n = engine.players.length;
+  const start = (engine.dealerIndex + 1) % n;
+  for (let i = 0; i < n; i++) {
+    const idx = (start + i) % n;
+    const p = engine.players[idx];
+    if ((p.status === 'ACTIVE' || p.status === 'ALL_IN') && engine.showdownInputs[p.id] === undefined) {
+      return p;
+    }
+  }
+  return null;
+}
+
 function openPrivacyGate(playerId) {
   currentActivePlayerId = playerId;
   const p = engine.players.find(x => x.id === playerId);
@@ -433,10 +471,12 @@ function openInputPanel() {
   $('input-player').textContent = p.name;
   $('input-player').style.color = p.color;
   $('input-card').style.borderColor = p.color;
+
   const q = engine.question;
   $('input-question').textContent = q.question;
   $('input-unit').textContent = q.unit || '';
-  $('input-hint').textContent = q.fact ? '' : 'Antworte nach bestem Wissen.';
+  $('input-hint').textContent = '';
+
   $('input-estimate').classList.add('hidden');
   $('input-mc').classList.add('hidden');
 
@@ -445,11 +485,6 @@ function openInputPanel() {
     const inp = $('input-estimate-val');
     inp.value = '';
     inp.focus();
-    $('btn-input-confirm').onclick = () => {
-      const val = inp.value.trim();
-      if (val === '') return audio.error();
-      submitInput(val);
-    };
     inp.onkeypress = (e) => { if (e.key === 'Enter') $('btn-input-confirm').click(); };
   } else {
     $('input-mc').classList.remove('hidden');
@@ -460,21 +495,20 @@ function openInputPanel() {
         btn.classList.add('selected');
       };
     });
-    $('btn-input-confirm').onclick = () => {
-      const sel = $('input-mc').querySelector('.mc-btn.selected');
-      if (!sel) return audio.error();
-      submitInput(sel.dataset.opt);
-    };
   }
 
-  // move confirm button reference for MC too
-  if (!$('btn-input-confirm').onclick) {
-    $('btn-input-confirm').onclick = () => {
+  // Ein einziger Bestätigen-Handler – je nach Fragetyp
+  $('btn-input-confirm').onclick = () => {
+    if (q.type === 'estimate') {
+      const val = $('input-estimate-val').value.trim();
+      if (val === '') return audio.error();
+      submitInput(val);
+    } else {
       const sel = $('input-mc').querySelector('.mc-btn.selected');
       if (!sel) return audio.error();
       submitInput(sel.dataset.opt);
-    };
-  }
+    }
+  };
 
   $('input-panel').classList.add('active');
   audio.privacy();
@@ -486,55 +520,38 @@ function submitInput(answer) {
   saveState();
   $('input-panel').classList.remove('active');
 
-  // find next player who needs input
-  const next = findNextShowdownPlayer();
+  const next = findFirstShowdownPlayer();
   if (next) {
     openPrivacyGate(next.id);
   } else {
-    // all done -> reveal
-    setTimeout(() => {
-      $('input-panel').classList.remove('active');
-      showReveal();
-    }, 600);
+    showdownActive = false;
+    showReveal();
   }
 }
 
-function findNextShowdownPlayer() {
-  // iterate players starting after current, find ACTIVE or ALL_IN without input
-  const start = engine.players.findIndex(p => p.id === currentActivePlayerId);
-  let idx = start;
-  let tries = 0;
-  while (tries < engine.players.length) {
-    idx = (idx + 1) % engine.players.length;
-    tries++;
-    const p = engine.players[idx];
-    if ((p.status === 'ACTIVE' || p.status === 'ALL_IN') && engine.showdownInputs[p.id] === undefined) {
-      return p;
-    }
-  }
-  return null;
-}
-
-/* ---------- Showdown Reveal ---------- */
+/* ---------- Reveal ---------- */
 function showReveal() {
-  $('showdown-reveal').classList.add('active');
   const q = engine.question;
-  const correct = q.type === 'estimate' ? String(q.answer) + (q.unit ? ' ' + q.unit : '') : (q.options[['A','B','C','D'].indexOf(String(q.answer))] || q.answer);
+  if (!q) return;
+
+  // Erst Auswertung berechnen (Side-Pots, Gewinner, Stacks)
+  engine.revealAnswers();
+
+  $('showdown-reveal').classList.add('active');
+  const correct = q.type === 'estimate'
+    ? String(q.answer) + (q.unit ? ' ' + q.unit : '')
+    : (q.options[['A', 'B', 'C', 'D'].indexOf(String(q.answer))] || q.answer);
   $('reveal-answer').textContent = 'Richtige Antwort: ' + correct;
   $('reveal-fact').textContent = q.fact || '';
 
-  // reveal all hints visually
-  engine.revealAllHints();
-
-  // build list sorted by deviation
   const list = $('reveal-list');
   list.innerHTML = '';
-  const participants = engine._nonFolded();
+
+  const participants = engine.players.filter(p => p.status === 'ACTIVE' || p.status === 'ALL_IN');
   const scored = participants.map(p => ({
     name: p.name, color: p.color,
     deviation: p.deviation == null ? Infinity : p.deviation,
-    answer: engine.showdownInputs[p.id],
-    seat: p.seat
+    answer: engine.showdownInputs[p.id]
   })).sort((a, b) => a.deviation - b.deviation);
 
   scored.forEach(s => {
@@ -551,16 +568,10 @@ function showReveal() {
     list.appendChild(div);
   });
 
-  $('btn-reveal-next').onclick = () => {
-    $('showdown-reveal').classList.remove('active');
-    engine.revealAnswers();
-    saveState();
-    renderPayout();
-  };
+  $('btn-reveal-next').onclick = () => renderPayout();
 }
 
 function renderPayout() {
-  // Simple modal-style payout inside reveal card, then round end
   const list = $('reveal-list');
   list.innerHTML = '';
   $('reveal-answer').textContent = 'Auszahlung';
@@ -568,60 +579,100 @@ function renderPayout() {
 
   const winners = engine.potWinners || [];
   if (winners.length === 0) {
-    $('reveal-footer').innerHTML = '<button id="btn-payout-next" class="btn btn-primary">Runde beenden</button>';
-    $('btn-payout-next').onclick = endRoundAndContinue;
+    $('btn-reveal-next').textContent = 'Runde beenden';
+    $('btn-reveal-next').onclick = finishRound;
     return;
   }
 
   winners.forEach((pot, pi) => {
     pot.winners.forEach(w => {
+      const p = engine.players.find(x => x.id === w.playerId);
       const div = document.createElement('div');
       div.className = 'reveal-item';
-      const p = engine.players.find(x => x.id === w.playerId);
       div.innerHTML = `
         <div class="reveal-player" style="color:${p.color}">${escapeHtml(p.name)}</div>
-        <div style="font-weight:800;color:var(--gold)">+${w.amount.toLocaleString()} Chips (Pot ${pi+1})</div>
+        <div style="font-weight:800;color:var(--gold)">+${w.amount.toLocaleString()} Chips (Pot ${pi + 1})</div>
       `;
       list.appendChild(div);
     });
   });
 
-  $('reveal-footer').innerHTML = '<button id="btn-payout-next" class="btn btn-primary">Runde beenden</button>';
-  $('btn-payout-next').onclick = endRoundAndContinue;
+  $('btn-reveal-next').textContent = 'Runde beenden';
+  $('btn-reveal-next').onclick = finishRound;
 }
 
-function endRoundAndContinue() {
+/* ---------- Fold-Sieg Anzeige ---------- */
+function showFoldResult() {
+  const q = engine.question;
+  if (!q) return;
+
+  $('showdown-reveal').classList.add('active');
+  const correct = q.type === 'estimate'
+    ? String(q.answer) + (q.unit ? ' ' + q.unit : '')
+    : (q.options[['A', 'B', 'C', 'D'].indexOf(String(q.answer))] || q.answer);
+  $('reveal-answer').textContent = 'Richtige Antwort: ' + correct;
+  $('reveal-fact').textContent = q.fact || '';
+
+  const list = $('reveal-list');
+  list.innerHTML = '';
+
+  (engine.potWinners || []).forEach(pot => {
+    pot.winners.forEach(w => {
+      const p = engine.players.find(x => x.id === w.playerId);
+      if (!p) return;
+      const div = document.createElement('div');
+      div.className = 'reveal-item';
+      div.innerHTML = `
+        <div class="reveal-player" style="color:${p.color}">🏆 ${escapeHtml(p.name)}</div>
+        <div style="font-weight:800;color:var(--gold)">+${w.amount.toLocaleString()} Chips</div>
+      `;
+      list.appendChild(div);
+    });
+  });
+
+  $('btn-reveal-next').textContent = 'Runde beenden';
+  $('btn-reveal-next').onclick = finishRound;
+}
+
+function finishRound() {
   $('showdown-reveal').classList.remove('active');
-  const state = engine.endRound();
+  showdownActive = false;
+  engine.endRound();
   saveState();
+
   if (engine.isGameOver()) {
     showGameOver();
-  } else {
-    // offer rebuy for busted
-    const busted = engine.players.filter(p => p.status === 'BUSTED');
-    if (busted.length > 0 && engine.config.rebuy) {
-      if (confirm('Einige Spieler sind raus. Rebuy erlauben?')) {
-        busted.forEach(p => engine.rebuyPlayer(p.id));
-        saveState();
-      }
-    }
-    engine.nextRound();
-    renderGame();
+    return;
   }
+
+  const busted = engine.players.filter(p => p.status === 'BUSTED');
+  if (busted.length > 0 && engine.config.rebuy) {
+    if (confirm('Einige Spieler sind raus. Rebuy erlauben?')) {
+      busted.forEach(p => engine.rebuyPlayer(p.id));
+      saveState();
+    }
+  }
+
+  engine.nextRound();
+  engine.setQuestion(pickQuestion());
+  renderGame();
 }
 
 /* ---------- Game Over ---------- */
 function showGameOver() {
   const winner = engine.getWinner();
   showScreen('gameover');
-  $('gameover-winner').textContent = winner ? '🏆 Gewinner: ' + winner.name + ' (' + winner.stack.toLocaleString() + ' Chips)' : 'Unentschieden / Alle raus';
+  $('gameover-winner').textContent = winner
+    ? '🏆 Gewinner: ' + winner.name + ' (' + winner.stack.toLocaleString() + ' Chips)'
+    : 'Unentschieden / Alle raus';
+
   const lb = $('gameover-leaderboard');
   lb.innerHTML = '';
-  [...engine.players].sort((a,b) => b.stack - a.stack).forEach((p, i) => {
+  [...engine.players].sort((a, b) => b.stack - a.stack).forEach((p, i) => {
     const div = document.createElement('div');
     div.className = 'leaderboard-item';
     div.innerHTML = `
-      <div class="leaderboard-rank">${i+1}.</div>
+      <div class="leaderboard-rank">${i + 1}.</div>
       <div class="leaderboard-name">${escapeHtml(p.name)}</div>
       <div class="leaderboard-stack">${p.stack.toLocaleString()}</div>
     `;
@@ -629,8 +680,24 @@ function showGameOver() {
   });
 }
 
+$('btn-new-game').onclick = () => {
+  if (engine.players.length >= 2) {
+    engine.startNewGame();
+    engine.setQuestion(pickQuestion());
+    showScreen('game');
+    renderGame();
+  }
+};
+
+$('btn-setup').onclick = () => {
+  releaseWakeLock();
+  showScreen('setup');
+  renderSetup();
+};
+
 /* ---------- Save / Load ---------- */
 function saveState() {
+  if (!engine) return;
   const st = engine.getState();
   st.usedQuestionIds = Array.from(usedIds);
   storage.saveState(st);
@@ -639,18 +706,22 @@ function saveState() {
 function loadSavedGame() {
   const st = storage.loadState();
   if (!st) return false;
-  engine = new QuizPokerEngine();
-  engine.loadState(st);
-  usedIds = new Set(st.usedQuestionIds || []);
-  settings = storage.loadSettings();
-  audio.mute(settings.muted);
-  $('btn-mute').textContent = settings.muted ? '🔇' : '🔊';
-  return true;
+  try {
+    engine = new QuizPokerEngine();
+    engine.loadState(st);
+    usedIds = new Set(st.usedQuestionIds || []);
+    settings = storage.loadSettings();
+    audio.mute(settings.muted);
+    $('btn-mute').textContent = settings.muted ? '🔇' : '🔊';
+    return true;
+  } catch (e) {
+    console.warn('Gespeicherter State konnte nicht geladen werden', e);
+    return false;
+  }
 }
 
 /* ---------- Init ---------- */
 window.addEventListener('DOMContentLoaded', async () => {
-  // load questions
   try {
     const res = await fetch('data/questions.json');
     questions = await res.json();
@@ -659,24 +730,30 @@ window.addEventListener('DOMContentLoaded', async () => {
     questions = [];
   }
 
-  // restore or new engine
-  if (!loadSavedGame()) {
+  const restored = loadSavedGame();
+  if (!restored) {
     engine = new QuizPokerEngine();
     for (let i = 0; i < 4; i++) {
       engine.addPlayer({
-        name: 'Spieler ' + (i+1),
+        name: 'Spieler ' + (i + 1),
         color: COLORS[i],
         avatar: AVATARS[i]
       });
     }
+    showScreen('setup');
+    renderSetup();
+  } else if (engine.phase && engine.phase !== 'IDLE') {
+    // Laufendes Spiel nach Reload fortsetzen
+    showScreen('game');
+    await requestWakeLock();
+    renderGame();
+  } else {
+    showScreen('setup');
+    renderSetup();
   }
-
-  showScreen('setup');
-  renderSetup();
-  await requestWakeLock();
 });
 
 /* ---------- Utils ---------- */
 function escapeHtml(t) {
-  return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+  return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
