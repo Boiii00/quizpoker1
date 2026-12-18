@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <title>QuizPoker Party – Texas Hold'em trifft Quizshow</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ========== SETUP ========== -->
+    <section id="screen-setup" class="screen active">
+      <header class="setup-header">
+        <h1>Quiz<span>Poker</span></h1>
+        <p class="subtitle">Party-Edition &bull; Pass-and-Play &bull; 2–8 Spieler</p>
+      </header>
+
+      <div class="setup-grid">
+        <!-- Spielerliste -->
+        <div class="setup-card">
+          <h3>Spieler</h3>
+          <div id="player-list" class="player-list"></div>
+          <div class="setup-actions">
+            <button id="btn-add-player" class="btn btn-primary">+ Spieler hinzufügen</button>
+            <button id="btn-remove-player" class="btn btn-ghost">– Letzten entfernen</button>
+          </div>
+          <p class="hint">2 bis 8 Spieler. Tippe auf einen Spieler, um Name/Farbe/Avatar zu ändern.</p>
+        </div>
+
+        <!-- Tisch-Konfig -->
+        <div class="setup-card">
+          <h3>Tisch</h3>
+          <label class="row">
+            <span>Start-Stack</span>
+            <select id="cfg-stack">
+              <option value="500">500 Chips</option>
+              <option value="1000" selected>1.000 Chips</option>
+              <option value="2500">2.500 Chips</option>
+              <option value="5000">5.000 Chips</option>
+            </select>
+          </label>
+          <label class="row">
+            <span>Start-Blinds</span>
+            <select id="cfg-blinds">
+              <option value="10/20">10 / 20</option>
+              <option value="25/50" selected>25 / 50</option>
+              <option value="50/100">50 / 100</option>
+              <option value="100/200">100 / 200</option>
+            </select>
+          </label>
+          <label class="row">
+            <span>Blind-Auto-Verdopplung</span>
+            <select id="cfg-blindlevels">
+              <option value="none">Aus (manuell)</option>
+              <option value="5">Alle 5 Runden</option>
+              <option value="8">Alle 8 Runden</option>
+              <option value="10">Alle 10 Runden</option>
+            </select>
+          </label>
+          <label class="row check">
+            <input type="checkbox" id="cfg-rebuy" checked>
+            <span>Rebuy erlaubt (eliminierte Spieler können wieder einsteigen)</span>
+          </label>
+        </div>
+
+        <!-- Kategorien -->
+        <div class="setup-card">
+          <h3>Kategorien</h3>
+          <label class="row check"><input type="checkbox" id="cat-allgemein" checked> Allgemeinwissen</label>
+          <label class="row check"><input type="checkbox" id="cat-filme" checked> Filme & Serien</label>
+          <label class="row check"><input type="checkbox" id="cat-games" checked> PC-Games</label>
+          <h3 style="margin-top:1rem">Frage-Typ</h3>
+          <label class="row check"><input type="checkbox" id="type-estimate" checked> Schätzfragen</label>
+          <label class="row check"><input type="checkbox" id="type-multiple" checked> Multiple-Choice</label>
+          <label class="row check"><input type="checkbox" id="type-only-estimate"> Nur Schätzfragen (alle MC aus)</label>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <button id="btn-start-game" class="btn btn-start">Spiel starten</button>
+      </div>
+    </section>
+
+    <!-- ========== GAME ========== -->
+    <section id="screen-game" class="screen hidden">
+      <!-- Top Bar -->
+      <header class="game-header">
+        <div class="h-left">
+          <span id="badge-phase" class="phase-badge">PRE-FLOP</span>
+          <span id="badge-round" class="round-badge">Runde 1</span>
+        </div>
+        <div class="h-center">
+          <div id="pot-display" class="pot-display">Pot: <span id="pot-amount">0</span> <span id="sidepot-hint" class="sidepot-hint"></span></div>
+        </div>
+        <div class="h-right">
+          <button id="btn-mute" class="btn-icon" title="Stumm schalten">🔊</button>
+          <button id="btn-menu" class="btn-icon" title="Menü">⋮</button>
+        </div>
+      </header>
+
+      <!-- Players Strip (Mobile) / Elliptical Table (Desktop via CSS) -->
+      <div id="table" class="table">
+        <div id="players-container" class="players-container"></div>
+      </div>
+
+      <!-- Center: Question & Hints -->
+      <div id="table-center" class="table-center">
+        <div id="question-card" class="question-card hidden">
+          <div id="question-text" class="question-text">–</div>
+          <div id="question-meta" class="question-meta"></div>
+        </div>
+
+        <div id="hints-container" class="hints-container">
+          <div class="hint-slot" id="hint-1"><div class="hint-back">?</div><div class="hint-front hidden">Hinweis 1</div></div>
+          <div class="hint-slot" id="hint-2"><div class="hint-back">?</div><div class="hint-front hidden">Hinweis 2</div></div>
+          <div class="hint-slot" id="hint-3"><div class="hint-back">?</div><div class="hint-front hidden">Hinweis 3</div></div>
+        </div>
+
+        <div id="river-options" class="river-options hidden">
+          <div class="option-chip" id="opt-A">A</div>
+          <div class="option-chip" id="opt-B">B</div>
+          <div class="option-chip" id="opt-C">C</div>
+          <div class="option-chip" id="opt-D">D</div>
+        </div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div id="action-bar" class="action-bar hidden">
+        <button id="btn-fold" class="btn-action btn-fold">Fold</button>
+        <button id="btn-check-call" class="btn-action btn-checkcall">Check / Call</button>
+        <button id="btn-raise" class="btn-action btn-raise">Raise</button>
+        <button id="btn-allin" class="btn-action btn-allin">All-in</button>
+        <div id="raise-overlay" class="raise-overlay hidden">
+          <div class="raise-slider">
+            <label>Höhe</label>
+            <input type="range" id="raise-range" min="0" max="100" value="50">
+            <span id="raise-val">0</span>
+          </div>
+          <div class="raise-presets">
+            <button class="chip-preset" data-amt="bb">+1 BB</button>
+            <button class="chip-preset" data-amt="half">1/2 Pot</button>
+            <button class="chip-preset" data-amt="pot">Pot</button>
+            <button class="chip-preset" data-amt="allin">All-in</button>
+          </div>
+          <div class="raise-footer">
+            <button id="btn-raise-confirm" class="btn btn-small btn-primary">Setzen</button>
+            <button id="btn-raise-cancel" class="btn btn-small btn-ghost">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status / Message -->
+      <div id="game-message" class="game-message"></div>
+    </section>
+
+    <!-- ========== PRIVACY GATE ========== -->
+    <div id="privacy-gate" class="modal hidden">
+      <div class="modal-backdrop" id="privacy-backdrop"></div>
+      <div class="modal-card" id="privacy-card">
+        <div id="privacy-player" class="privacy-player">Spieler</div>
+        <p id="privacy-text">Gerät an <span id="privacy-name"></span> übergeben.<br>Tippe zum Eingeben.</p>
+        <button id="btn-privacy-continue" class="btn btn-privacy">Tippen zum Eingeben</button>
+        <p class="privacy-hint">Alle anderen bitte wegschauen!</p>
+      </div>
+    </div>
+
+    <!-- ========== INPUT PANEL (inside privacy gate after tap) ========== -->
+    <div id="input-panel" class="modal hidden">
+      <div class="modal-backdrop" id="input-backdrop"></div>
+      <div class="modal-card" id="input-card">
+        <div id="input-player" class="privacy-player">Spieler</div>
+        <div id="input-question" class="input-question">–</div>
+        <div id="input-controls" class="input-controls">
+          <!-- estimate -->
+          <div id="input-estimate" class="input-group hidden">
+            <input type="text" id="input-estimate-val" placeholder="0" inputmode="decimal">
+            <span id="input-unit"></span>
+            <button id="btn-input-confirm" class="btn btn-primary">Bestätigen</button>
+          </div>
+          <!-- multiple choice -->
+          <div id="input-mc" class="input-group hidden">
+            <button class="mc-btn" data-opt="A">A</button>
+            <button class="mc-btn" data-opt="B">B</button>
+            <button class="mc-btn" data-opt="C">C</button>
+            <button class="mc-btn" data-opt="D">D</button>
+          </div>
+        </div>
+        <p id="input-hint" class="input-hint"></p>
+      </div>
+    </div>
+
+    <!-- ========== SHOWDOWN REVEAL ========== -->
+    <div id="showdown-reveal" class="modal hidden">
+      <div class="modal-backdrop" id="reveal-backdrop"></div>
+      <div class="modal-card" id="reveal-card">
+        <div id="reveal-answer" class="reveal-answer">–</div>
+        <div id="reveal-fact" class="reveal-fact"></div>
+        <div id="reveal-list" class="reveal-list"></div>
+        <div class="reveal-footer">
+          <button id="btn-reveal-next" class="btn btn-primary">Weiter zur Auszahlung</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== GAME OVER ========== -->
+    <section id="screen-gameover" class="screen hidden">
+      <div class="gameover-card">
+        <h2>Spiel beendet</h2>
+        <div id="gameover-winner" class="winner"></div>
+        <div id="gameover-leaderboard" class="leaderboard"></div>
+        <div class="gameover-actions">
+          <button id="btn-new-game" class="btn btn-primary">Neues Spiel</button>
+          <button id="btn-setup" class="btn btn-ghost">Setup ändern</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause / Menu -->
+    <div id="pause-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <h3>Pause</h3>
+        <button id="btn-resume" class="btn btn-primary">Weiterspielen</button>
+        <button id="btn-reset-used" class="btn btn-ghost">Fragen-Verlauf zurücksetzen</button>
+        <button id="btn-quit-setup" class="btn btn-ghost">Zum Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

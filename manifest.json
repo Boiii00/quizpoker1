@@ -1,0 +1,11 @@
+{
+  "name": "QuizPoker Party",
+  "short_name": "QuizPoker",
+  "description": "Texas Hold'em trifft Quizshow – lokales Partyspiel für 2–8 Spieler an einem Gerät.",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": []
+}
