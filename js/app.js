@@ -752,8 +752,13 @@ window.addEventListener('DOMContentLoaded', async () => {
     await requestWakeLock();
     renderGame();
   } else {
+    // Kein laufendes Spiel → Setup anzeigen (neues Spiel oder weiter früher gespeicherter Stand)
     showScreen('setup');
     renderSetup();
+    // Hinweis im Footer, falls viele Spieler schon da sind
+    if (engine.players.length >= 2) {
+      $('game-message').textContent = 'Willkommen! Drücke "Spiel starten", um zu beginnen.';
+    }
   }
 });
 
