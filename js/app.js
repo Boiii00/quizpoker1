@@ -32,8 +32,11 @@ const screens = {
 };
 
 function showScreen(name) {
-  Object.values(screens).forEach(s => s.classList.remove('active'));
-  screens[name].classList.add('active');
+  Object.entries(screens).forEach(([key, s]) => {
+    const isTarget = key === name;
+    s.classList.toggle('active', isTarget);
+    s.classList.toggle('hidden', !isTarget);
+  });
 }
 
 /* ---------- Wake Lock ---------- */
