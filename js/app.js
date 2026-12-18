@@ -220,13 +220,8 @@ function renderGame() {
   const river = $('river-options');
   const bar = $('action-bar');
 
-  // Spotlight aktivieren, wenn Spiel läuft
-  const spotlight = document.getElementById('spotlight');
-  if (spotlight) {
-    spotlight.classList.toggle('active', engine.phase !== 'IDLE');
-  }
-
-  if (engine.phase === 'IDLE') {
+  // Phase nach DOM-Ready setzen (sicher: erst nachdem HTML geladen ist)
+  // (Wird am Ende von DOMContentLoaded nachgereicht)
     qCard.classList.add('hidden');
     hints.classList.add('hidden');
     river.classList.add('hidden');
@@ -756,6 +751,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   } else {
     showScreen('setup');
     renderSetup();
+  }
+
+  // Spotlight nach DOM-Ready setzen (HTML ist nun komplett geladen)
+  const spotlight = document.getElementById('spotlight');
+  if (spotlight) {
+    spotlight.classList.toggle('active', engine.phase !== 'IDLE');
   }
 });
 
