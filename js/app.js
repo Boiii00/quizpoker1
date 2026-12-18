@@ -171,6 +171,15 @@ $('btn-start-game').onclick = async () => {
   if (engine.players.length < 2 || engine.players.length > 8) {
     return alert('Bitte 2 bis 8 Spieler eintragen.');
   }
+  // Fragen ggf. nachladen (Start geklickt, bevor der Init-Fetch fertig war)
+  if (!questions.length) {
+    try {
+      const res = await fetch('data/questions.json');
+      questions = await res.json();
+    } catch (e) { /* unten abgefangen */ }
+  }
+  if (!questions.length) return alert('Fragen konnten nicht geladen werden. Bitte Verbindung prüfen und neu laden.');
+
   const cfg = collectConfig();
   if (cfg.categories.length === 0) return alert('Wähle mindestens eine Kategorie.');
   if (cfg.questionTypes.length === 0) return alert('Wähle mindestens einen Frage-Typ.');
