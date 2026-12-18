@@ -221,7 +221,10 @@ function renderGame() {
   const bar = $('action-bar');
 
   // Spotlight aktivieren, wenn Spiel läuft
-  $('.spotlight').toggleClass('active', engine.phase !== 'IDLE');
+  const spotlight = document.getElementById('spotlight');
+  if (spotlight) {
+    spotlight.classList.toggle('active', engine.phase !== 'IDLE');
+  }
 
   if (engine.phase === 'IDLE') {
     qCard.classList.add('hidden');
