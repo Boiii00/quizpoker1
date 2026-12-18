@@ -224,12 +224,6 @@ function renderGame() {
   const river = $('river-options');
   const bar = $('action-bar');
 
-  // Spotlight aktivieren, wenn Spiel läuft
-  const spotlight = document.getElementById('spotlight');
-  if (spotlight) {
-    spotlight.classList.toggle('active', engine.phase !== 'IDLE');
-  }
-
   if (engine.phase === 'IDLE') {
     qCard.classList.add('hidden');
     hints.classList.add('hidden');
