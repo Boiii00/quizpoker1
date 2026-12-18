@@ -18,6 +18,11 @@ let wakeLock = null;
 let currentActivePlayerId = null;
 let showdownActive = false;
 
+// --- Debug-Modus ---
+let debug = false;
+if (localStorage.getItem('quizpoker_debug') === 'true') debug = true;
+logDebug = (...args) => debug && console.log('[QuizPoker Debug]', ...args);
+
 /* ---------- DOM Refs ---------- */
 const $ = (id) => document.getElementById(id);
 const screens = {
@@ -421,6 +426,7 @@ function act(action, amount = 0) {
     $('game-message').textContent = res.error || 'Aktion nicht möglich';
     return;
   }
+  logDebug('Aktion ausgeführt', action, 'Spieler:', currentActivePlayerId?.name, 'Phase:', engine.phase);
   saveState();
   renderGame();
   if (engine.phase === 'SHOWDOWN_INPUT') {
@@ -430,9 +436,11 @@ function act(action, amount = 0) {
 
 /* ---------- Showdown Flow ---------- */
 function startShowdown() {
+  logDebug('Showdown beginnt', 'Nächster Spieler:', next ? next.name : 'keiner');
   if (showdownActive) return;
   const next = findFirstShowdownPlayer();
   if (!next) {
+    logDebug('Kein Spieler für Showdown gefunden, zeige Enthüllung');
     showReveal();
     return;
   }
@@ -534,6 +542,7 @@ function submitInput(answer) {
 
 /* ---------- Reveal ---------- */
 function showReveal() {
+  logDebug('Showdown Enthüllung beginnt');
   const q = engine.question;
   if (!q) return;
 
@@ -744,10 +753,12 @@ window.addEventListener('DOMContentLoaded', async () => {
         avatar: AVATARS[i]
       });
     }
+    logDebug('Neues Spiel gestartet', 'Spieleranzahl:', engine.players.length, 'Phase:', engine.phase);
     showScreen('setup');
     renderSetup();
   } else if (engine.phase && engine.phase !== 'IDLE') {
     // Laufendes Spiel nach Reload fortsetzen
+    logDebug('Laufendes Spiel fortgesetzt', 'Phase:', engine.phase);
     showScreen('game');
     await requestWakeLock();
     renderGame();
@@ -759,6 +770,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (engine.players.length >= 2) {
       $('game-message').textContent = 'Willkommen! Drücke "Spiel starten", um zu beginnen.';
     }
+    logDebug('Setup angezeigt', 'Spieleranzahl:', engine.players.length);
   }
 });
 
