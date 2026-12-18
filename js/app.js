@@ -174,9 +174,13 @@ $('btn-start-game').onclick = async () => {
   $('btn-mute').textContent = settings.muted ? '🔇' : '🔊';
 
   engine.setConfig(cfg);
+  // Phase explizit auf PRE_FLOP setzen, damit das Spiel wirklich startet
+  engine.phase = PHASES.PRE_FLOP;
+  engine.message = 'Vor dem Flop';
   engine.startNewGame();
   engine.setQuestion(pickQuestion());
 
+  logDebug('Spiel wurde gestartet', 'Phase nach Start:', engine.phase);
   await requestWakeLock();
   showScreen('game');
   renderGame();
