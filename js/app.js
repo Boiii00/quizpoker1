@@ -21,7 +21,7 @@ let showdownActive = false;
 // --- Debug-Modus ---
 let debug = false;
 if (localStorage.getItem('quizpoker_debug') === 'true') debug = true;
-logDebug = (...args) => debug && console.log('[QuizPoker Debug]', ...args);
+const logDebug = (...args) => debug && console.log('[QuizPoker Debug]', ...args);
 
 /* ---------- DOM Refs ---------- */
 const $ = (id) => document.getElementById(id);
@@ -213,7 +213,7 @@ function phaseLabel(p) {
   const map = {
     IDLE: 'IDLE', BLINDS: 'BLINDS', PRE_FLOP: 'PRE-FLOP', FLOP: 'FLOP',
     TURN: 'TURN', RIVER: 'RIVER', SHOWDOWN_INPUT: 'SHOWDOWN',
-    SHOWDOWN_REVEAL: 'ENThÜLLUNG', PAYOUT: 'AUSZAHLUNG', ROUND_END: 'RUNDE ENDE'
+    SHOWDOWN_REVEAL: 'Enthüllung', PAYOUT: 'AUSZAHLUNG', ROUND_END: 'RUNDE ENDE'
   };
   return map[p] || p;
 }
@@ -430,6 +430,7 @@ function initRaiseSlider() {
 }
 
 function act(action, amount = 0) {
+  $('raise-overlay').classList.add('hidden');
   const res = engine.playerAction(currentActivePlayerId, action, amount);
   if (!res.ok) {
     audio.error();
@@ -446,9 +447,9 @@ function act(action, amount = 0) {
 
 /* ---------- Showdown Flow ---------- */
 function startShowdown() {
-  logDebug('Showdown beginnt', 'Nächster Spieler:', next ? next.name : 'keiner');
   if (showdownActive) return;
   const next = findFirstShowdownPlayer();
+  logDebug('Showdown beginnt', 'Nächster Spieler:', next ? next.name : 'keiner');
   if (!next) {
     logDebug('Kein Spieler für Showdown gefunden, zeige Enthüllung');
     showReveal();
@@ -505,7 +506,7 @@ function openInputPanel() {
     $('input-estimate').classList.remove('hidden');
     const inp = $('input-estimate-val');
     inp.value = '';
-    inp.focus;
+    inp.focus();
     inp.onkeypress = (e) => { if (e.key === 'Enter') $('btn-input-confirm').click(); };
   } else {
     $('input-mc').classList.remove('hidden');

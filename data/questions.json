@@ -28,12 +28,12 @@
     "category": "Allgemeinwissen",
     "type": "estimate",
     "difficulty": "medium",
-    "question": "Wie viele Zahne hat ein erwachsener Mensch im Durchschnitt?",
+    "question": "Wie viele Zähne hat ein erwachsener Mensch im Durchschnitt?",
     "answer": 32,
-    "unit": "Zahne",
+    "unit": "Zähne",
     "options": [],
-    "hints": ["Weisheitszahne mitgezahlt.", "Ober- und Unterkiefer zusammen.", "Viele Erwachsene haben vier weniger, wenn die Weisheitszahne fehlen."],
-    "fact": "Ein erwachsener Mensch hat normalerweise 32 Zahne."
+    "hints": ["Weisheitszahne mitgezählt.", "Ober- und Unterkiefer zusammen.", "Viele Erwachsene haben vier weniger, wenn die Weisheitszahne fehlen."],
+    "fact": "Ein erwachsener Mensch hat normalerweise 32 Zähne."
   },
   {
     "id": "gk_004",
@@ -44,20 +44,20 @@
     "answer": 7,
     "unit": "Kontinente",
     "options": [],
-    "hints": ["Asien, Afrika, Nordamerika ...", "Antarktis wird meist zahlt.", "Manchmal werden Europa und Asien als Eurasien gesehen, aber die gangige Zahl ist sieben."],
-    "fact": "Es gibt sieben Kontinente: Asien, Afrika, Nordamerika, Sudamerika, Antarktis, Europa und Australien/Ozeanien."
+    "hints": ["Asien, Afrika, Nordamerika ...", "Antarktis wird meist zählt.", "Manchmal werden Europa und Asien als Eurasien gesehen, aber die gängige Zahl ist sieben."],
+    "fact": "Es gibt sieben Kontinente: Asien, Afrika, Nordamerika, Südamerika, Antarktis, Europa und Australien/Ozeanien."
   },
   {
     "id": "gk_005",
     "category": "Allgemeinwissen",
     "type": "estimate",
     "difficulty": "medium",
-    "question": "Wie viele Spieler bilden eine Fussballmannschaft auf dem Feld?",
+    "question": "Wie viele Spieler bilden eine Fußballmannschaft auf dem Feld?",
     "answer": 11,
     "unit": "Spieler",
     "options": [],
     "hints": ["Ein Torwart und zehn Feldspieler.", "Standard-Regel im Erwachsenenfussball.", "Bei einer Gelb-Rote Karte spielt man mit weniger."],
-    "fact": "Eine Fussballmannschaft hat 11 Spieler auf dem Feld."
+    "fact": "Eine Fußballmannschaft hat 11 Spieler auf dem Feld."
   },
   {
     "id": "gk_006",
@@ -80,8 +80,8 @@
     "answer": 7,
     "unit": "Farben",
     "options": [],
-    "hints": ["Rot, Orange, Gelb ...", "Nach Regen und Sonne.", "Die gangige Einteilung hat sieben."],
-    "fact": "Ein Regenbogen hat sieben Farben: Rot, Orange, Gelb, Gruen, Blau, Indigo, Violett."
+    "hints": ["Rot, Orange, Gelb ...", "Nach Regen und Sonne.", "Die gängige Einteilung hat sieben."],
+    "fact": "Ein Regenbogen hat sieben Farben: Rot, Orange, Gelb, Grün, Blau, Indigo, Violett."
   },
   {
     "id": "gk_008",
@@ -117,18 +117,18 @@
     "unit": "Elemente",
     "options": [],
     "hints": ["Von Wasserstoff bis Oganesson.", "Die Nummer des letzten Elements ist dreistellig.", "Einige kunstlich hergestellte Elemente sind dabei."],
-    "fact": "Es sind 118 chemische Elemente offizial bestaigt."
+    "fact": "Es sind 118 chemische Elemente offiziell bestätigt."
   },
   {
     "id": "gk_011",
     "category": "Allgemeinwissen",
     "type": "estimate",
     "difficulty": "hard",
-    "question": "Wie hoch ist der Mount Everest in Metern (uber Meer)?",
+    "question": "Wie hoch ist der Mount Everest in Metern (über Meer)?",
     "answer": 8848,
     "unit": "Meter",
     "options": [],
-    "hints": ["Der hoherste Berg der Erde.", "In der Nache von Nepal und Tibet.", "Fast neun Kilometer hoch."],
+    "hints": ["Der höchste Berg der Erde.", "In der Nähe von Nepal und Tibet.", "Fast neun Kilometer hoch."],
     "fact": "Der Mount Everest ist 8848 Meter hoch."
   },
   {
@@ -140,7 +140,7 @@
     "answer": 26,
     "unit": "Buchstaben",
     "options": [],
-    "hints": ["Von A bis Z.", "Umlaute werden meist nicht als eigene Buchstaben zahlt.", "Gleich wie im Englischen."],
+    "hints": ["Von A bis Z.", "Umlaute werden meist nicht als eigene Buchstaben zählt.", "Gleich wie im Englischen."],
     "fact": "Das deutsche Alphabet hat 26 Buchstaben."
   },
   {
@@ -164,7 +164,7 @@
     "answer": 24,
     "unit": "Stunden",
     "options": [],
-    "hints": ["Tag und Nacht zusammen.", "Zwei mal zwolf.", "Die Uhr dreht sich zweimal rund."],
+    "hints": ["Tag und Nacht zusammen.", "Zwei mal zwölf.", "Die Uhr dreht sich zweimal rund."],
     "fact": "Ein Tag hat 24 Stunden."
   },
   {
@@ -208,11 +208,11 @@
     "category": "Allgemeinwissen",
     "type": "estimate",
     "difficulty": "medium",
-    "question": "Wie viele Stunden schlauft ein Erwachsener pro Nacht empfohlen?",
+    "question": "Wie viele Stunden schläft ein Erwachsener pro Nacht empfohlen?",
     "answer": 8,
     "unit": "Stunden",
     "options": [],
-    "hints": ["Sieben bis neun wird oft genannt.", "Ein Drittel des Tages.", "Wichtig fur Erholung."],
+    "hints": ["Sieben bis neun wird oft genannt.", "Ein Drittel des Tages.", "Wichtig für Erholung."],
     "fact": "Empfohlen werden etwa 7-9 Stunden, oft als 8 Stunden vereinfacht."
   },
   {
@@ -220,23 +220,23 @@
     "category": "Allgemeinwissen",
     "type": "estimate",
     "difficulty": "hard",
-    "question": "Wie viel Prozent der Erdoberflache sind mit Wasser bedeckt?",
+    "question": "Wie viel Prozent der Erdoberfläche sind mit Wasser bedeckt?",
     "answer": 71,
     "unit": "Prozent",
     "options": [],
     "hints": ["Mehr als zwei Drittel.", "Ozeane dominieren den Blick aus dem All.", "Landanteil ist kleiner."],
-    "fact": "Etwa 71 Prozent der Erdoberflache sind Wasser."
+    "fact": "Etwa 71 Prozent der Erdoberfläche sind Wasser."
   },
   {
     "id": "gk_020",
     "category": "Allgemeinwissen",
     "type": "estimate",
     "difficulty": "hard",
-    "question": "Wie viele Lander hat die Welt (UNO-Mitgliedsstaten, ca.)?",
+    "question": "Wie viele Länder hat die Welt (UNO-Mitgliedsstaten, ca.)?",
     "answer": 193,
-    "unit": "Lander",
+    "unit": "Länder",
     "options": [],
-    "hints": ["Vereinte Nationen Mitgliedstaten.", "Beobachterstaten nicht mitgezahlt.", "Ein- und dreistellig."],
+    "hints": ["Vereinte Nationen Mitgliedstaten.", "Beobachterstaten nicht mitgezählt.", "Ein- und dreistellig."],
     "fact": "Die UNO hat 193 Mitgliedstaten."
   },
   {
@@ -296,7 +296,7 @@
     "answer": 1939,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Uberfall auf Polen.", "Ende der 1930er Jahre.", "Vor dem Eintritt der USA."],
+    "hints": ["Überfall auf Polen.", "Ende der 1930er Jahre.", "Vor dem Eintritt der USA."],
     "fact": "Der Zweite Weltkrieg begann am 1. September 1939."
   },
   {
@@ -308,7 +308,7 @@
     "answer": 6000,
     "unit": "kg",
     "options": [],
-    "hints": ["Mehrere Tonnen.", "Das hoherste Landsaugetier.", "Sechsstellig in Kilogramm."],
+    "hints": ["Mehrere Tonnen.", "Das höchste Landsäugetier.", "Sechsstellig in Kilogramm."],
     "fact": "Ein erwachsener Afrikanischer Elefant wiegt im Schnitt etwa 6000 kg."
   },
   {
@@ -328,11 +328,11 @@
     "category": "Allgemeinwissen",
     "type": "estimate",
     "difficulty": "easy",
-    "question": "Wie viele Farben hat eine Ampel fur Fahrzeuge?",
+    "question": "Wie viele Farben hat eine Ampel für Fahrzeuge?",
     "answer": 3,
     "unit": "Farben",
     "options": [],
-    "hints": ["Rot, Gelb, Gruen.", "Stehen, Aufmerksam, Fahren.", "Drei Lichter."],
+    "hints": ["Rot, Gelb, Grün.", "Stehen, Aufmerksam, Fahren.", "Drei Lichter."],
     "fact": "Eine Fahrzeugampel hat 3 Farben."
   },
   {
@@ -376,12 +376,12 @@
     "category": "Allgemeinwissen",
     "type": "multiple_choice",
     "difficulty": "easy",
-    "question": "Welches ist das hogste Saugetier der Welt?",
+    "question": "Welches ist das höchste Saugetier der Welt?",
     "answer": "Blauwal",
     "unit": "",
     "options": ["Elefant", "Blauwal", "Giraffe", "Nashorn"],
     "hints": ["Lebt im Ozean.", "Großer als jeder Dinosaurier.", "Säugetier, obwohl im Wasser."],
-    "fact": "Der Blauwal ist das hogste bekannte Saugetier und Tier."
+    "fact": "Der Blauwal ist das höchste bekannte Saugetier und Tier."
   },
   {
     "id": "gk_033",
@@ -400,12 +400,12 @@
     "category": "Allgemeinwissen",
     "type": "multiple_choice",
     "difficulty": "easy",
-    "question": "Welcher Kontinent ist der hogste?",
+    "question": "Welcher Kontinent ist der höchste?",
     "answer": "Asien",
     "unit": "",
-    "options": ["Afrika", "Asien", "Nordamerika", "Sudamerika"],
+    "options": ["Afrika", "Asien", "Nordamerika", "Südamerika"],
     "hints": ["China und Indien liegen dort.", "Flaschenmaig unangefochten.", "Beinhaltet den Nahen Osten."],
-    "fact": "Asien ist der hogste Kontinent."
+    "fact": "Asien ist der höchste Kontinent."
   },
   {
     "id": "gk_035",
@@ -424,12 +424,12 @@
     "category": "Allgemeinwissen",
     "type": "multiple_choice",
     "difficulty": "medium",
-    "question": "Welches ist das hogste Binnenmeer der Welt?",
+    "question": "Welches ist das höchste Binnenmeer der Welt?",
     "answer": "Kaspisches Meer",
     "unit": "",
     "options": ["Mittelmeer", "Kaspisches Meer", "Rotes Meer", "Karibik"],
     "hints": ["Keine Verbindung zum Weltmeer.", "Salziges Wasser.", "Zwischen Europa und Asien."],
-    "fact": "Das Kaspische Meer ist das hogste Binnenmeer."
+    "fact": "Das Kaspische Meer ist das höchste Binnenmeer."
   },
   {
     "id": "gk_037",
@@ -448,12 +448,12 @@
     "category": "Allgemeinwissen",
     "type": "multiple_choice",
     "difficulty": "easy",
-    "question": "Welcher Ozean ist der hogste?",
+    "question": "Welcher Ozean ist der höchste?",
     "answer": "Pazifischer Ozean",
     "unit": "",
     "options": ["Atlantik", "Indischer Ozean", "Pazifischer Ozean", "Nordlicher Eismeer"],
     "hints": ["Zwischen Asien und Amerika.", "Hogster und tiefster Ozean.", "Enthält den Marianengraben."],
-    "fact": "Der Pazifische Ozean ist der hogste Ozean."
+    "fact": "Der Pazifische Ozean ist der höchste Ozean."
   },
   {
     "id": "gk_039",
