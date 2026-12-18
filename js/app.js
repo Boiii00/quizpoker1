@@ -1,5 +1,6 @@
 /* ============================================================
    QuizPoker App – UI-Controller, Event-Listener, Rendering
+   Deal or No Deal Edition
    ============================================================ */
 
 const COLORS = [
@@ -219,6 +220,9 @@ function renderGame() {
   const river = $('river-options');
   const bar = $('action-bar');
 
+  // Spotlight aktivieren, wenn Spiel läuft
+  $('.spotlight').toggleClass('active', engine.phase !== 'IDLE');
+
   if (engine.phase === 'IDLE') {
     qCard.classList.add('hidden');
     hints.classList.add('hidden');
@@ -374,7 +378,7 @@ function initRaiseSlider() {
   const p = engine.players[engine.currentPlayerIndex];
   const toCall = engine.currentBet - p.bet;
   const minTarget = engine.currentBet + engine.minRaise;
-  const maxTarget = p.bet + p.stack; // All-in als Ziel
+  const maxTarget = p.bet + p.stack;
   const range = $('raise-range');
   const val = $('raise-val');
 
@@ -394,7 +398,6 @@ function initRaiseSlider() {
   };
   $('btn-raise-cancel').onclick = () => $('raise-overlay').classList.add('hidden');
 
-  // Presets
   document.querySelectorAll('.chip-preset').forEach(btn => {
     btn.onclick = () => {
       const kind = btn.dataset.amt;
@@ -437,7 +440,6 @@ function startShowdown() {
 }
 
 function findFirstShowdownPlayer() {
-  // Reihenfolge: links vom Dealer beginnend
   const n = engine.players.length;
   const start = (engine.dealerIndex + 1) % n;
   for (let i = 0; i < n; i++) {
@@ -484,7 +486,7 @@ function openInputPanel() {
     $('input-estimate').classList.remove('hidden');
     const inp = $('input-estimate-val');
     inp.value = '';
-    inp.focus();
+    inp.focus;
     inp.onkeypress = (e) => { if (e.key === 'Enter') $('btn-input-confirm').click(); };
   } else {
     $('input-mc').classList.remove('hidden');
@@ -534,7 +536,7 @@ function showReveal() {
   const q = engine.question;
   if (!q) return;
 
-  // Erst Auswertung berechnen (Side-Pots, Gewinner, Stacks)
+  // Erst Auswertung berechnen
   engine.revealAnswers();
 
   $('showdown-reveal').classList.add('active');
@@ -568,7 +570,7 @@ function showReveal() {
     list.appendChild(div);
   });
 
-  $('btn-reveal-next').onclick = () => renderPayout();
+  $('btn-reveal-next').onclick = renderPayout;
 }
 
 function renderPayout() {
@@ -587,6 +589,7 @@ function renderPayout() {
   winners.forEach((pot, pi) => {
     pot.winners.forEach(w => {
       const p = engine.players.find(x => x.id === w.playerId);
+      if (!p) return;
       const div = document.createElement('div');
       div.className = 'reveal-item';
       div.innerHTML = `
@@ -757,3 +760,6 @@ window.addEventListener('DOMContentLoaded', async () => {
 function escapeHtml(t) {
   return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+/* ---------- CSS Helper (inline, falls benötigt) ---------- */
+// Stelle sicher, dass .spotlight, .reveal-seal etc. existieren – HTML sorgt dafür.

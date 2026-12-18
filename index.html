@@ -3,18 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
-  <title>QuizPoker Party – Texas Hold'em trifft Quizshow</title>
+  <meta name="theme-color" content="#0a0a0a">
+  <title>QuizPoker Party – Deal or No Deal Edition</title>
   <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Rajdhani:wght@600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Spotlight / Vignette Overlay -->
+  <div id="spotlight" class="spotlight"></div>
+
   <div id="app">
     <!-- ========== SETUP ========== -->
     <section id="screen-setup" class="screen active">
       <header class="setup-header">
-        <h1>Quiz<span>Poker</span></h1>
-        <p class="subtitle">Party-Edition &bull; Pass-and-Play &bull; 2–8 Spieler</p>
+        <div class="logo">
+          <span class="prefix">Quiz</span><span class="main">Poker</span>
+          <span class="suffix">Party</span>
+        </div>
+        <p class="subtitle">Deal or No Deal &bull; Pass-and-Play &bull; 2–8 Spieler &bull; Ein Gerät</p>
       </header>
 
       <div class="setup-grid">
@@ -26,7 +33,7 @@
             <button id="btn-add-player" class="btn btn-primary">+ Spieler hinzufügen</button>
             <button id="btn-remove-player" class="btn btn-ghost">– Letzten entfernen</button>
           </div>
-          <p class="hint">2 bis 8 Spieler. Tippe auf einen Spieler, um Name/Farbe/Avatar zu ändern.</p>
+          <p class="hint">Tippe auf einen Spieler, um Name, Farbe und Avatar zu ändern.</p>
         </div>
 
         <!-- Tisch-Konfig -->
@@ -74,7 +81,7 @@
           <h3 style="margin-top:1rem">Frage-Typ</h3>
           <label class="row check"><input type="checkbox" id="type-estimate" checked> Schätzfragen</label>
           <label class="row check"><input type="checkbox" id="type-multiple" checked> Multiple-Choice</label>
-          <label class="row check"><input type="checkbox" id="type-only-estimate"> Nur Schätzfragen (alle MC aus)</label>
+          <label class="row check"><input type="checkbox" id="type-only-estimate"> Nur Schätzfragen</label>
         </div>
       </div>
 
@@ -100,14 +107,15 @@
         </div>
       </header>
 
-      <!-- Players Strip (Mobile) / Elliptical Table (Desktop via CSS) -->
+      <!-- Players (Briefcase style) -->
       <div id="table" class="table">
         <div id="players-container" class="players-container"></div>
       </div>
 
-      <!-- Center: Question & Hints -->
+      <!-- Center Stage -->
       <div id="table-center" class="table-center">
         <div id="question-card" class="question-card hidden">
+          <div class="question-tagline">Die Frage</div>
           <div id="question-text" class="question-text">–</div>
           <div id="question-meta" class="question-meta"></div>
         </div>
@@ -128,13 +136,15 @@
 
       <!-- Bottom Action Bar -->
       <div id="action-bar" class="action-bar hidden">
-        <button id="btn-fold" class="btn-action btn-fold">Fold</button>
-        <button id="btn-check-call" class="btn-action btn-checkcall">Check / Call</button>
-        <button id="btn-raise" class="btn-action btn-raise">Raise</button>
-        <button id="btn-allin" class="btn-action btn-allin">All-in</button>
+        <div class="row-actions">
+          <button id="btn-fold" class="btn-action btn-fold">NO DEAL<br><span class="sub">Fold</span></button>
+          <button id="btn-check-call" class="btn-action btn-checkcall">DEAL<br><span class="sub">Check / Call</span></button>
+          <button id="btn-raise" class="btn-action btn-raise">RAISE<br><span class="sub">Erhöhen</span></button>
+          <button id="btn-allin" class="btn-action btn-allin">ALL IN<br><span class="sub">Alles</span></button>
+        </div>
         <div id="raise-overlay" class="raise-overlay hidden">
           <div class="raise-slider">
-            <label>Höhe</label>
+            <label>Höhe des Gebots</label>
             <input type="range" id="raise-range" min="0" max="100" value="50">
             <span id="raise-val">0</span>
           </div>
@@ -145,13 +155,12 @@
             <button class="chip-preset" data-amt="allin">All-in</button>
           </div>
           <div class="raise-footer">
-            <button id="btn-raise-confirm" class="btn btn-small btn-primary">Setzen</button>
-            <button id="btn-raise-cancel" class="btn btn-small btn-ghost">Abbrechen</button>
+            <button id="btn-raise-confirm" class="btn btn-small btn-primary">Angebot annehmen</button>
+            <button id="btn-raise-cancel" class="btn btn-small btn-ghost">Ablehnen</button>
           </div>
         </div>
       </div>
 
-      <!-- Status / Message -->
       <div id="game-message" class="game-message"></div>
     </section>
 
@@ -159,33 +168,32 @@
     <div id="privacy-gate" class="modal hidden">
       <div class="modal-backdrop" id="privacy-backdrop"></div>
       <div class="modal-card" id="privacy-card">
+        <div class="privacy-seal">GEHEIM</div>
         <div id="privacy-player" class="privacy-player">Spieler</div>
         <p id="privacy-text">Gerät an <span id="privacy-name"></span> übergeben.<br>Tippe zum Eingeben.</p>
-        <button id="btn-privacy-continue" class="btn btn-privacy">Tippen zum Eingeben</button>
+        <button id="btn-privacy-continue" class="btn btn-privacy">TIPPEN ZUM EINGEBEN</button>
         <p class="privacy-hint">Alle anderen bitte wegschauen!</p>
       </div>
     </div>
 
-    <!-- ========== INPUT PANEL (inside privacy gate after tap) ========== -->
+    <!-- ========== INPUT PANEL ========== -->
     <div id="input-panel" class="modal hidden">
       <div class="modal-backdrop" id="input-backdrop"></div>
       <div class="modal-card" id="input-card">
         <div id="input-player" class="privacy-player">Spieler</div>
         <div id="input-question" class="input-question">–</div>
         <div id="input-controls" class="input-controls">
-          <!-- estimate -->
           <div id="input-estimate" class="input-group hidden">
             <input type="text" id="input-estimate-val" placeholder="0" inputmode="decimal">
             <span id="input-unit"></span>
+            <button id="btn-input-confirm" class="btn btn-primary">ANTWORT ABSENDEN</button>
           </div>
-          <!-- multiple choice -->
           <div id="input-mc" class="input-group hidden">
             <button class="mc-btn" data-opt="A">A</button>
             <button class="mc-btn" data-opt="B">B</button>
             <button class="mc-btn" data-opt="C">C</button>
             <button class="mc-btn" data-opt="D">D</button>
           </div>
-          <button id="btn-input-confirm" class="btn btn-primary">Bestätigen</button>
         </div>
         <p id="input-hint" class="input-hint"></p>
       </div>
@@ -195,11 +203,12 @@
     <div id="showdown-reveal" class="modal hidden">
       <div class="modal-backdrop" id="reveal-backdrop"></div>
       <div class="modal-card" id="reveal-card">
+        <div class="reveal-seal">SHOWDOWN</div>
         <div id="reveal-answer" class="reveal-answer">–</div>
         <div id="reveal-fact" class="reveal-fact"></div>
         <div id="reveal-list" class="reveal-list"></div>
         <div class="reveal-footer">
-          <button id="btn-reveal-next" class="btn btn-primary">Weiter zur Auszahlung</button>
+          <button id="btn-reveal-next" class="btn btn-primary">WEITER ZUR AUSZAHLUNG</button>
         </div>
       </div>
     </div>
@@ -207,11 +216,11 @@
     <!-- ========== GAME OVER ========== -->
     <section id="screen-gameover" class="screen hidden">
       <div class="gameover-card">
-        <h2>Spiel beendet</h2>
-        <div id="gameover-winner" class="winner"></div>
+        <div class="winner-seal">SPIEL ENDE</div>
+        <h2 id="gameover-winner" class="winner">–</h2>
         <div id="gameover-leaderboard" class="leaderboard"></div>
         <div class="gameover-actions">
-          <button id="btn-new-game" class="btn btn-primary">Neues Spiel</button>
+          <button id="btn-new-game" class="btn btn-primary">NEUES SPIEL</button>
           <button id="btn-setup" class="btn btn-ghost">Setup ändern</button>
         </div>
       </div>
@@ -221,6 +230,7 @@
     <div id="pause-modal" class="modal hidden">
       <div class="modal-backdrop"></div>
       <div class="modal-card">
+        <div class="pause-seal">PAUSE</div>
         <h3>Pause</h3>
         <button id="btn-resume" class="btn btn-primary">Weiterspielen</button>
         <button id="btn-reset-used" class="btn btn-ghost">Fragen-Verlauf zurücksetzen</button>
