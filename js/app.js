@@ -90,7 +90,6 @@ function editPlayer(index) {
 }
 
 $('btn-add-player').onclick = () => {
-  // Engine erst initialisieren, wenn Spiel noch nicht gestartet wurde
   if (!engine) {
     alert('Bitte zuerst "Spiel starten" drücken, um das Spiel zu initialisieren.');
     return;
@@ -225,8 +224,13 @@ function renderGame() {
   const river = $('river-options');
   const bar = $('action-bar');
 
-  // Phase nach DOM-Ready setzen (sicher: erst nachdem HTML geladen ist)
-  // (Wird am Ende von DOMContentLoaded nachgereicht)
+  // Spotlight aktivieren, wenn Spiel läuft
+  const spotlight = document.getElementById('spotlight');
+  if (spotlight) {
+    spotlight.classList.toggle('active', engine.phase !== 'IDLE');
+  }
+
+  if (engine.phase === 'IDLE') {
     qCard.classList.add('hidden');
     hints.classList.add('hidden');
     river.classList.add('hidden');
@@ -756,12 +760,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   } else {
     showScreen('setup');
     renderSetup();
-  }
-
-  // Spotlight nach DOM-Ready setzen (HTML ist nun komplett geladen)
-  const spotlight = document.getElementById('spotlight');
-  if (spotlight) {
-    spotlight.classList.toggle('active', engine.phase !== 'IDLE');
   }
 });
 
