@@ -234,12 +234,18 @@ function renderGame() {
   const bar = $('action-bar');
 
   if (engine.phase === 'IDLE') {
-    qCard.classList.add('hidden');
-    hints.classList.add('hidden');
-    river.classList.add('hidden');
-    bar.classList.add('hidden');
-    $('game-message').textContent = 'Warte auf Spielstart';
-    return;
+    // Wenn wir Spieler und eine Frage haben, Spiel beginnen
+    if (engine.players.length >= 2 && engine.question) {
+      engine.phase = PHASES.PRE_FLOP;
+      engine.message = 'Vor dem Flop';
+    } else {
+      qCard.classList.add('hidden');
+      hints.classList.add('hidden');
+      river.classList.add('hidden');
+      bar.classList.add('hidden');
+      $('game-message').textContent = 'Warte auf Spielstart';
+      return;
+    }
   }
 
   // Question card
