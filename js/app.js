@@ -90,6 +90,11 @@ function editPlayer(index) {
 }
 
 $('btn-add-player').onclick = () => {
+  // Engine erst initialisieren, wenn Spiel noch nicht gestartet wurde
+  if (!engine) {
+    alert('Bitte zuerst "Spiel starten" drücken, um das Spiel zu initialisieren.');
+    return;
+  }
   if (engine.players.length >= 8) return alert('Maximal 8 Spieler');
   engine.addPlayer({
     name: 'Spieler ' + (engine.players.length + 1),
