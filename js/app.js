@@ -57,6 +57,35 @@ function releaseWakeLock() {
   if (wakeLock) { wakeLock.release().then(() => { wakeLock = null; }); }
 }
 
+/* ---------- Vollbild ---------- */
+function enterFullscreen() {
+  try {
+    if (document.fullscreenElement) return;
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) return;
+    const p = req.call(el);
+    if (p && p.catch) p.catch(() => { /* z. B. iOS Safari: einfach ignorieren */ });
+  } catch (e) { /* nicht unterstützt – PWA/Standalone füllt trotzdem */ }
+}
+
+function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  } catch (e) { /* ignorieren */ }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const btn = $('btn-fullscreen');
+  if (btn) btn.title = document.fullscreenElement ? 'Vollbild verlassen' : 'Vollbild ein/aus';
+});
+
+if ($('btn-fullscreen')) $('btn-fullscreen').onclick = toggleFullscreen;
+
 /* ---------- Beforeunload ---------- */
 window.addEventListener('beforeunload', (e) => {
   if (engine && engine.phase !== 'IDLE') {
@@ -174,6 +203,8 @@ $('btn-start-game').onclick = async () => {
   if (engine.players.length < 2 || engine.players.length > 8) {
     return alert('Bitte 2 bis 8 Spieler eintragen.');
   }
+  // Innerhalb der Nutzer-Geste sofort Vollbild anfordern (vor jedem await)
+  enterFullscreen();
   // Fragen ggf. nachladen (Start geklickt, bevor der Init-Fetch fertig war)
   if (!questions.length) {
     try {
