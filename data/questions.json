@@ -8,7 +8,11 @@
     "answer": 168,
     "unit": "Stunden",
     "options": [],
-    "hints": ["Ein Tag hat 24 Stunden.", "Eine Woche hat sieben Tage.", "24 mal 7 ergibt die Antwort."],
+    "hints": [
+      "Ein Tag hat 24 Stunden.",
+      "Eine Woche hat sieben Tage.",
+      "24 mal 7 ergibt die Antwort."
+    ],
     "fact": "Eine Woche hat 7 x 24 = 168 Stunden."
   },
   {
@@ -20,7 +24,11 @@
     "answer": 12,
     "unit": "Monate",
     "options": [],
-    "hints": ["Januar, Februar, Mars ...", "Der Kalender ist in Zwolf eingeteilt.", "Nach Dezember beginnt wieder Januar."],
+    "hints": [
+      "Januar, Februar, Mars ...",
+      "Der Kalender ist in Zwolf eingeteilt.",
+      "Nach Dezember beginnt wieder Januar."
+    ],
     "fact": "Ein Jahr hat 12 Monate."
   },
   {
@@ -32,7 +40,11 @@
     "answer": 32,
     "unit": "Zähne",
     "options": [],
-    "hints": ["Weisheitszahne mitgezählt.", "Ober- und Unterkiefer zusammen.", "Viele Erwachsene haben vier weniger, wenn die Weisheitszahne fehlen."],
+    "hints": [
+      "Weisheitszahne mitgezählt.",
+      "Ober- und Unterkiefer zusammen.",
+      "Viele Erwachsene haben vier weniger, wenn die Weisheitszahne fehlen."
+    ],
     "fact": "Ein erwachsener Mensch hat normalerweise 32 Zähne."
   },
   {
@@ -44,7 +56,11 @@
     "answer": 7,
     "unit": "Kontinente",
     "options": [],
-    "hints": ["Asien, Afrika, Nordamerika ...", "Antarktis wird meist zählt.", "Manchmal werden Europa und Asien als Eurasien gesehen, aber die gängige Zahl ist sieben."],
+    "hints": [
+      "Asien, Afrika, Nordamerika ...",
+      "Antarktis wird meist zählt.",
+      "Manchmal werden Europa und Asien als Eurasien gesehen, aber die gängige Zahl ist sieben."
+    ],
     "fact": "Es gibt sieben Kontinente: Asien, Afrika, Nordamerika, Südamerika, Antarktis, Europa und Australien/Ozeanien."
   },
   {
@@ -56,7 +72,11 @@
     "answer": 11,
     "unit": "Spieler",
     "options": [],
-    "hints": ["Ein Torwart und zehn Feldspieler.", "Standard-Regel im Erwachsenenfussball.", "Bei einer Gelb-Rote Karte spielt man mit weniger."],
+    "hints": [
+      "Ein Torwart und zehn Feldspieler.",
+      "Standard-Regel im Erwachsenenfussball.",
+      "Bei einer Gelb-Rote Karte spielt man mit weniger."
+    ],
     "fact": "Eine Fußballmannschaft hat 11 Spieler auf dem Feld."
   },
   {
@@ -68,7 +88,11 @@
     "answer": 6,
     "unit": "Seiten",
     "options": [],
-    "hints": ["Ein Wurfel ist quadratisch auf allen Seiten.", "Die Augen gehen von eins bis sechs.", "Ober- und Unterseite inklusive."],
+    "hints": [
+      "Ein Wurfel ist quadratisch auf allen Seiten.",
+      "Die Augen gehen von eins bis sechs.",
+      "Ober- und Unterseite inklusive."
+    ],
     "fact": "Ein Standardwurfel hat 6 Seiten."
   },
   {
@@ -80,7 +104,11 @@
     "answer": 7,
     "unit": "Farben",
     "options": [],
-    "hints": ["Rot, Orange, Gelb ...", "Nach Regen und Sonne.", "Die gängige Einteilung hat sieben."],
+    "hints": [
+      "Rot, Orange, Gelb ...",
+      "Nach Regen und Sonne.",
+      "Die gängige Einteilung hat sieben."
+    ],
     "fact": "Ein Regenbogen hat sieben Farben: Rot, Orange, Gelb, Grün, Blau, Indigo, Violett."
   },
   {
@@ -92,7 +120,11 @@
     "answer": 8,
     "unit": "Beine",
     "options": [],
-    "hints": ["Spinnen sind keine Insekten.", "Insekten haben sechs Beine.", "Spinnen gehören zu den Arachniden."],
+    "hints": [
+      "Spinnen sind keine Insekten.",
+      "Insekten haben sechs Beine.",
+      "Spinnen gehören zu den Arachniden."
+    ],
     "fact": "Eine Spinne hat acht Beine."
   },
   {
@@ -104,7 +136,11 @@
     "answer": 1989,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Gegen Ende der 1980er Jahre.", "Der Kalte Krieg neigte sich dem Ende zu.", "Vor der deutschen Wiedervereinigung 1990."],
+    "hints": [
+      "Gegen Ende der 1980er Jahre.",
+      "Der Kalte Krieg neigte sich dem Ende zu.",
+      "Vor der deutschen Wiedervereinigung 1990."
+    ],
     "fact": "Die Berliner Mauer fiel am 9. November 1989."
   },
   {
@@ -116,7 +152,11 @@
     "answer": 118,
     "unit": "Elemente",
     "options": [],
-    "hints": ["Von Wasserstoff bis Oganesson.", "Die Nummer des letzten Elements ist dreistellig.", "Einige kunstlich hergestellte Elemente sind dabei."],
+    "hints": [
+      "Von Wasserstoff bis Oganesson.",
+      "Die Nummer des letzten Elements ist dreistellig.",
+      "Einige kunstlich hergestellte Elemente sind dabei."
+    ],
     "fact": "Es sind 118 chemische Elemente offiziell bestätigt."
   },
   {
@@ -128,7 +168,11 @@
     "answer": 8848,
     "unit": "Meter",
     "options": [],
-    "hints": ["Der höchste Berg der Erde.", "In der Nähe von Nepal und Tibet.", "Fast neun Kilometer hoch."],
+    "hints": [
+      "Der höchste Berg der Erde.",
+      "In der Nähe von Nepal und Tibet.",
+      "Fast neun Kilometer hoch."
+    ],
     "fact": "Der Mount Everest ist 8848 Meter hoch."
   },
   {
@@ -140,7 +184,11 @@
     "answer": 26,
     "unit": "Buchstaben",
     "options": [],
-    "hints": ["Von A bis Z.", "Umlaute werden meist nicht als eigene Buchstaben zählt.", "Gleich wie im Englischen."],
+    "hints": [
+      "Von A bis Z.",
+      "Umlaute werden meist nicht als eigene Buchstaben zählt.",
+      "Gleich wie im Englischen."
+    ],
     "fact": "Das deutsche Alphabet hat 26 Buchstaben."
   },
   {
@@ -152,7 +200,11 @@
     "answer": 1912,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Anfang des 20. Jahrhunderts.", "Auf ihrer Jungfernfahrt.", "Vor dem Ersten Weltkrieg."],
+    "hints": [
+      "Anfang des 20. Jahrhunderts.",
+      "Auf ihrer Jungfernfahrt.",
+      "Vor dem Ersten Weltkrieg."
+    ],
     "fact": "Die Titanic sank in der Nacht zum 15. April 1912."
   },
   {
@@ -164,7 +216,11 @@
     "answer": 24,
     "unit": "Stunden",
     "options": [],
-    "hints": ["Tag und Nacht zusammen.", "Zwei mal zwölf.", "Die Uhr dreht sich zweimal rund."],
+    "hints": [
+      "Tag und Nacht zusammen.",
+      "Zwei mal zwölf.",
+      "Die Uhr dreht sich zweimal rund."
+    ],
     "fact": "Ein Tag hat 24 Stunden."
   },
   {
@@ -176,7 +232,11 @@
     "answer": 8,
     "unit": "Planeten",
     "options": [],
-    "hints": ["Pluto wurde zum Zwergplaneten erklart.", "Von Merkur bis Neptun.", "Achthohe groe Planeten um die Sonne."],
+    "hints": [
+      "Pluto wurde zum Zwergplaneten erklart.",
+      "Von Merkur bis Neptun.",
+      "Achthohe groe Planeten um die Sonne."
+    ],
     "fact": "Unser Sonnensystem hat 8 Planeten."
   },
   {
@@ -188,7 +248,11 @@
     "answer": 16,
     "unit": "Atemzuge",
     "options": [],
-    "hints": ["Ca. 12 bis 20 ist normal.", "Bei Sporth deutlich mehr.", "Automatisch gesteuert."],
+    "hints": [
+      "Ca. 12 bis 20 ist normal.",
+      "Bei Sporth deutlich mehr.",
+      "Automatisch gesteuert."
+    ],
     "fact": "Ein Erwachsener atmet im Ruhezustand etwa 12-20 Mal pro Minute."
   },
   {
@@ -200,7 +264,11 @@
     "answer": 206,
     "unit": "Knochen",
     "options": [],
-    "hints": ["Babys haben mehr, manche verwachsen spater.", "Vom Schädel bis zu den Zehen.", "Zweihundert plus sechs."],
+    "hints": [
+      "Babys haben mehr, manche verwachsen spater.",
+      "Vom Schädel bis zu den Zehen.",
+      "Zweihundert plus sechs."
+    ],
     "fact": "Der erwachsene Mensch hat 206 Knochen."
   },
   {
@@ -212,7 +280,11 @@
     "answer": 8,
     "unit": "Stunden",
     "options": [],
-    "hints": ["Sieben bis neun wird oft genannt.", "Ein Drittel des Tages.", "Wichtig für Erholung."],
+    "hints": [
+      "Sieben bis neun wird oft genannt.",
+      "Ein Drittel des Tages.",
+      "Wichtig für Erholung."
+    ],
     "fact": "Empfohlen werden etwa 7-9 Stunden, oft als 8 Stunden vereinfacht."
   },
   {
@@ -224,7 +296,11 @@
     "answer": 71,
     "unit": "Prozent",
     "options": [],
-    "hints": ["Mehr als zwei Drittel.", "Ozeane dominieren den Blick aus dem All.", "Landanteil ist kleiner."],
+    "hints": [
+      "Mehr als zwei Drittel.",
+      "Ozeane dominieren den Blick aus dem All.",
+      "Landanteil ist kleiner."
+    ],
     "fact": "Etwa 71 Prozent der Erdoberfläche sind Wasser."
   },
   {
@@ -236,7 +312,11 @@
     "answer": 193,
     "unit": "Länder",
     "options": [],
-    "hints": ["Vereinte Nationen Mitgliedstaten.", "Beobachterstaten nicht mitgezählt.", "Ein- und dreistellig."],
+    "hints": [
+      "Vereinte Nationen Mitgliedstaten.",
+      "Beobachterstaten nicht mitgezählt.",
+      "Ein- und dreistellig."
+    ],
     "fact": "Die UNO hat 193 Mitgliedstaten."
   },
   {
@@ -248,7 +328,11 @@
     "answer": 11,
     "unit": "Buchstaben",
     "options": [],
-    "hints": ["D-e-u-t-s-c-h-l-a-n-d.", "Elf Zeichen.", "Ein Land in Mitteleuropa."],
+    "hints": [
+      "D-e-u-t-s-c-h-l-a-n-d.",
+      "Elf Zeichen.",
+      "Ein Land in Mitteleuropa."
+    ],
     "fact": "Deutschland hat 11 Buchstaben."
   },
   {
@@ -260,7 +344,11 @@
     "answer": 1000,
     "unit": "Milliliter",
     "options": [],
-    "hints": ["Milli bedeutet tausendstel.", "Ein Liter Wasser wiegt ein Kilo.", "Tausend passt in einen."],
+    "hints": [
+      "Milli bedeutet tausendstel.",
+      "Ein Liter Wasser wiegt ein Kilo.",
+      "Tausend passt in einen."
+    ],
     "fact": "1 Liter sind 1000 Milliliter."
   },
   {
@@ -272,7 +360,11 @@
     "answer": 52,
     "unit": "Wochen",
     "options": [],
-    "hints": ["52 mal 7 ist fast 365.", "Ein paar Tage bleiben ubrig.", "Kalenderjahr."],
+    "hints": [
+      "52 mal 7 ist fast 365.",
+      "Ein paar Tage bleiben ubrig.",
+      "Kalenderjahr."
+    ],
     "fact": "Ein Jahr hat 52 Wochen und 1 Tag."
   },
   {
@@ -284,7 +376,11 @@
     "answer": 34,
     "unit": "Spiele",
     "options": [],
-    "hints": ["Hin- und Rundrunde.", "18 Mannschaften in der Liga.", "Jeder gegen jeden zweimal."],
+    "hints": [
+      "Hin- und Rundrunde.",
+      "18 Mannschaften in der Liga.",
+      "Jeder gegen jeden zweimal."
+    ],
     "fact": "Jede Bundesliga-Mannschaft spielt 34 Saisonspiele."
   },
   {
@@ -296,7 +392,11 @@
     "answer": 1939,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Überfall auf Polen.", "Ende der 1930er Jahre.", "Vor dem Eintritt der USA."],
+    "hints": [
+      "Überfall auf Polen.",
+      "Ende der 1930er Jahre.",
+      "Vor dem Eintritt der USA."
+    ],
     "fact": "Der Zweite Weltkrieg begann am 1. September 1939."
   },
   {
@@ -308,7 +408,11 @@
     "answer": 6000,
     "unit": "kg",
     "options": [],
-    "hints": ["Mehrere Tonnen.", "Das höchste Landsäugetier.", "Sechsstellig in Kilogramm."],
+    "hints": [
+      "Mehrere Tonnen.",
+      "Das höchste Landsäugetier.",
+      "Sechsstellig in Kilogramm."
+    ],
     "fact": "Ein erwachsener Afrikanischer Elefant wiegt im Schnitt etwa 6000 kg."
   },
   {
@@ -320,7 +424,11 @@
     "answer": 10984,
     "unit": "Meter",
     "options": [],
-    "hints": ["Im Pazifischen Ozean.", "Mariannengraben.", "Fast elf Kilometer tief."],
+    "hints": [
+      "Im Pazifischen Ozean.",
+      "Mariannengraben.",
+      "Fast elf Kilometer tief."
+    ],
     "fact": "Der Challenger Deep ist etwa 10984 Meter tief."
   },
   {
@@ -332,7 +440,11 @@
     "answer": 3,
     "unit": "Farben",
     "options": [],
-    "hints": ["Rot, Gelb, Grün.", "Stehen, Aufmerksam, Fahren.", "Drei Lichter."],
+    "hints": [
+      "Rot, Gelb, Grün.",
+      "Stehen, Aufmerksam, Fahren.",
+      "Drei Lichter."
+    ],
     "fact": "Eine Fahrzeugampel hat 3 Farben."
   },
   {
@@ -344,7 +456,11 @@
     "answer": 10,
     "unit": "Bahnen",
     "options": [],
-    "hints": ["Fur Olympische Spiele.", "Acht Wettkampfspezial plus zwei Reserve außen.", "Zehn an der Zahl."],
+    "hints": [
+      "Fur Olympische Spiele.",
+      "Acht Wettkampfspezial plus zwei Reserve außen.",
+      "Zehn an der Zahl."
+    ],
     "fact": "Ein olympisches Becken hat 10 Schwimmbahnen."
   },
   {
@@ -356,248 +472,12 @@
     "answer": 5,
     "unit": "Spieler",
     "options": [],
-    "hints": ["Funf gegen Funf.", "Pos 1 bis Pos 5.", "Standard im Profibasketball."],
+    "hints": [
+      "Funf gegen Funf.",
+      "Pos 1 bis Pos 5.",
+      "Standard im Profibasketball."
+    ],
     "fact": "Ein Basketball-Team hat 5 Spieler auf dem Feld."
-  },
-  {
-    "id": "gk_031",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welcher Planet ist bekannt als der Rote Planet?",
-    "answer": "Mars",
-    "unit": "",
-    "options": ["Venus", "Mars", "Jupiter", "Saturn"],
-    "hints": ["Er sieht rotlich aus.", "Nach ihm ist ein Monat benannt (März).", "Rover wie Curiosity sind dort gelandet."],
-    "fact": "Der Mars wird wegen seines rotlichen Aussehens der Rote Planet genannt."
-  },
-  {
-    "id": "gk_032",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welches ist das höchste Saugetier der Welt?",
-    "answer": "Blauwal",
-    "unit": "",
-    "options": ["Elefant", "Blauwal", "Giraffe", "Nashorn"],
-    "hints": ["Lebt im Ozean.", "Großer als jeder Dinosaurier.", "Säugetier, obwohl im Wasser."],
-    "fact": "Der Blauwal ist das höchste bekannte Saugetier und Tier."
-  },
-  {
-    "id": "gk_033",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches Gas atmen Menschen vor allem ein, um zu leben?",
-    "answer": "Sauerstoff",
-    "unit": "",
-    "options": ["Stickstoff", "Sauerstoff", "Kohlendioxid", "Wasserstoff"],
-    "hints": ["Wird in die Lunge gezogen.", "Wichtig für die Verbrennung.", "Ohne es geht es nicht lange."],
-    "fact": "Menschen atmen Sauerstoff ein."
-  },
-  {
-    "id": "gk_034",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welcher Kontinent ist der höchste?",
-    "answer": "Asien",
-    "unit": "",
-    "options": ["Afrika", "Asien", "Nordamerika", "Südamerika"],
-    "hints": ["China und Indien liegen dort.", "Flaschenmaig unangefochten.", "Beinhaltet den Nahen Osten."],
-    "fact": "Asien ist der höchste Kontinent."
-  },
-  {
-    "id": "gk_035",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches ist das schnellste Landtier?",
-    "answer": "Gepard",
-    "unit": "",
-    "options": ["Gepard", "Löwe", "Springbock", "Pferd"],
-    "hints": ["Erreicht über 100 km/h.", "Kurze Sprints.", "Afrikanische Raubkatze."],
-    "fact": "Der Gepard ist das schnellste Landtier."
-  },
-  {
-    "id": "gk_036",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches ist das höchste Binnenmeer der Welt?",
-    "answer": "Kaspisches Meer",
-    "unit": "",
-    "options": ["Mittelmeer", "Kaspisches Meer", "Rotes Meer", "Karibik"],
-    "hints": ["Keine Verbindung zum Weltmeer.", "Salziges Wasser.", "Zwischen Europa und Asien."],
-    "fact": "Das Kaspische Meer ist das höchste Binnenmeer."
-  },
-  {
-    "id": "gk_037",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "hard",
-    "question": "Welches Element hat das chemische Zeichen Au?",
-    "answer": "Gold",
-    "unit": "",
-    "options": ["Silber", "Kupfer", "Gold", "Eisen"],
-    "hints": ["Edelmetall.", "Schmuck und Geld.", "Lateinisch Aurum."],
-    "fact": "Au steht für Gold (lateinisch Aurum)."
-  },
-  {
-    "id": "gk_038",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welcher Ozean ist der höchste?",
-    "answer": "Pazifischer Ozean",
-    "unit": "",
-    "options": ["Atlantik", "Indischer Ozean", "Pazifischer Ozean", "Nordlicher Eismeer"],
-    "hints": ["Zwischen Asien und Amerika.", "Hogster und tiefster Ozean.", "Enthält den Marianengraben."],
-    "fact": "Der Pazifische Ozean ist der höchste Ozean."
-  },
-  {
-    "id": "gk_039",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Wie viele Seiten hat ein Quadrat?",
-    "answer": "4",
-    "unit": "",
-    "options": ["3", "4", "5", "6"],
-    "hints": ["Vier gleich lange Seiten.", "Alle Winkel sind rechte Winkel.", "Ein übliches Fenster."],
-    "fact": "Ein Quadrat hat 4 Seiten."
-  },
-  {
-    "id": "gk_040",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welche Jahreszeit folgt auf den Winter?",
-    "answer": "Frühling",
-    "unit": "",
-    "options": ["Sommer", "Frühling", "Herbst", "Winter"],
-    "hints": ["Blumen blühen wieder.", "Die Tage werden länger.", "Nach Dezember, Januar, Februar."],
-    "fact": "Auf den Winter folgt der Frühling."
-  },
-  {
-    "id": "gk_041",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches Land hat die meisten Einwohner (ca. 2024)?",
-    "answer": "Indien",
-    "unit": "",
-    "options": ["China", "Indien", "USA", "Indonesien"],
-    "hints": ["Über eine Milliarde Menschen.", "Hat China kürzlich abgelöst.", "In Südasien gelegen."],
-    "fact": "Indien ist nach aktuellen Schätzungen das bevölkerungsreichste Land."
-  },
-  {
-    "id": "gk_042",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches ist die Hauptstadt von Japan?",
-    "answer": "Tokio",
-    "unit": "",
-    "options": ["Kyoto", "Osaka", "Tokio", "Hiroshima"],
-    "hints": ["Metropole auf Honshu.", "Kaiserlicher Palast.", "Bekannt für Kreuzungen und Technik."],
-    "fact": "Die Hauptstadt Japans ist Tokio."
-  },
-  {
-    "id": "gk_043",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches Jahr war das erste Jahr des neuen Jahrtausends?",
-    "answer": "2001",
-    "unit": "",
-    "options": ["1999", "2000", "2001", "2010"],
-    "hints": ["Es gab kein Jahr null.", "Das 21. Jahrhundert begann 2001.", "Feiern gab es schon 2000, aber technisch..."],
-    "fact": "Das neue Jahrtausend begann offiziell am 1. Januar 2001."
-  },
-  {
-    "id": "gk_044",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "hard",
-    "question": "Welches ist das kleinste Land der Welt?",
-    "answer": "Vatikanstadt",
-    "unit": "",
-    "options": ["Monaco", "Nauru", "Vatikanstadt", "San Marino"],
-    "hints": ["Innerhalb Roms gelegen.", "Sitz des Papstes.", "Winziges Staatsgebiet."],
-    "fact": "Die Vatikanstadt ist der kleinste Staat der Welt."
-  },
-  {
-    "id": "gk_045",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches Tier ist das Wappentier Australiens?",
-    "answer": "Känguru",
-    "unit": "",
-    "options": ["Koala", "Känguru", "Emu", "Krokodil"],
-    "hints": ["Beuteltier mit Beutel.", "Auf der Flagge und Wappen.", "Springt fort."],
-    "fact": "Das Känguru ist ein Wappentier Australiens."
-  },
-  {
-    "id": "gk_046",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welche Farbe hat eine reife Bananenschale?",
-    "answer": "Gelb",
-    "unit": "",
-    "options": ["Grün", "Gelb", "Rot", "Blau"],
-    "hints": ["Reif und süß.", "Verfärbt sich braun, wenn überreif.", "Klassische Obstschale."],
-    "fact": "Eine reife Bananenschale ist gelb."
-  },
-  {
-    "id": "gk_047",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches ist der längste Fluss der Welt?",
-    "answer": "Nil",
-    "unit": "",
-    "options": ["Amazon", "Nil", "Yangtse", "Mississippi"],
-    "hints": ["Durchfließt Afrika.", "Mündet ins Mittelmeer.", "Länger als der Amazonas (traditionell)."],
-    "fact": "Der Nil gilt traditionell als längster Fluss der Welt."
-  },
-  {
-    "id": "gk_048",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Wie viele Seiten hat ein Dreieck?",
-    "answer": "3",
-    "unit": "",
-    "options": ["2", "3", "4", "5"],
-    "hints": ["Drei Ecken, drei Seiten.", "Einfaches Polygon.", "Dreiklang."],
-    "fact": "Ein Dreieck hat 3 Seiten."
-  },
-  {
-    "id": "gk_049",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches Organ pumpt Blut durch den Körper?",
-    "answer": "Herz",
-    "unit": "",
-    "options": ["Leber", "Herz", "Lunge", "Niere"],
-    "hints": ["Schlägt im Brustkorb.", "Muskelorgan.", "Lebenswichtig."],
-    "fact": "Das Herz pumpt das Blut durch den Körper."
-  },
-  {
-    "id": "gk_050",
-    "category": "Allgemeinwissen",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welche Zahl folgt auf 7?",
-    "answer": "8",
-    "unit": "",
-    "options": ["6", "8", "9", "10"],
-    "hints": ["Nach sieben kommt...", "Achtbeinige Spinne.", "Eine vor neun."],
-    "fact": "Auf 7 folgt 8."
   },
   {
     "id": "film_001",
@@ -608,7 +488,11 @@
     "answer": 1977,
     "unit": "Jahr",
     "options": [],
-    "hints": ["George Lucas Regie.", "Ende der 1970er Jahre.", "Vor Das Imperium schlägt zurück (1980)."],
+    "hints": [
+      "George Lucas Regie.",
+      "Ende der 1970er Jahre.",
+      "Vor Das Imperium schlägt zurück (1980)."
+    ],
     "fact": "Star Wars: Eine neue Hoffnung kam am 25. Mai 1977 in die US-Kinos."
   },
   {
@@ -620,7 +504,11 @@
     "answer": 175,
     "unit": "Minuten",
     "options": [],
-    "hints": ["Fast drei Stunden.", "Francis Ford Coppola Regie.", "Klassiker aus den 1970ern."],
+    "hints": [
+      "Fast drei Stunden.",
+      "Francis Ford Coppola Regie.",
+      "Klassiker aus den 1970ern."
+    ],
     "fact": "Der Pate hat eine Laufzeit von 175 Minuten (2 h 55 min)."
   },
   {
@@ -632,7 +520,11 @@
     "answer": 4,
     "unit": "Filme",
     "options": [],
-    "hints": ["Avengers, Age of Ultron, Infinity War, Endgame.", "MCU Phase 1 bis 3.", "Weniger als 10."],
+    "hints": [
+      "Avengers, Age of Ultron, Infinity War, Endgame.",
+      "MCU Phase 1 bis 3.",
+      "Weniger als 10."
+    ],
     "fact": "Es gibt 4 Haupt-Avengers-Filme (2012-2019)."
   },
   {
@@ -644,7 +536,11 @@
     "answer": 2001,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Der Stein der Weisen.", "Daniel Radcliffe als Harry.", "Anfang der 2000er."],
+    "hints": [
+      "Der Stein der Weisen.",
+      "Daniel Radcliffe als Harry.",
+      "Anfang der 2000er."
+    ],
     "fact": "Harry Potter und der Stein der Weisen erschien 2001."
   },
   {
@@ -656,7 +552,11 @@
     "answer": 8,
     "unit": "Staffeln",
     "options": [],
-    "hints": ["HBO Serie.", "Final Staffeln waren 2019.", "Acht Staffeln insgesamt."],
+    "hints": [
+      "HBO Serie.",
+      "Final Staffeln waren 2019.",
+      "Acht Staffeln insgesamt."
+    ],
     "fact": "Game of Thrones hat 8 Staffeln."
   },
   {
@@ -668,7 +568,11 @@
     "answer": 3,
     "unit": "Milliarden USD",
     "options": [],
-    "hints": ["James Cameron Regie.", "Einer der erfolgreichsten Filme aller Zeiten.", "Über 2 Milliarden, nahe an 3."],
+    "hints": [
+      "James Cameron Regie.",
+      "Einer der erfolgreichsten Filme aller Zeiten.",
+      "Über 2 Milliarden, nahe an 3."
+    ],
     "fact": "Avatar spielte weltweit über 2,9 Milliarden US-Dollar ein."
   },
   {
@@ -680,7 +584,11 @@
     "answer": 1994,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Hakuna Matata.", "90er Jahre Disney Renaissance.", "Vor Toy Story (1995)."],
+    "hints": [
+      "Hakuna Matata.",
+      "90er Jahre Disney Renaissance.",
+      "Vor Toy Story (1995)."
+    ],
     "fact": "Der König der Löwen erschien 1994."
   },
   {
@@ -692,7 +600,11 @@
     "answer": 11,
     "unit": "Oscars",
     "options": [],
-    "hints": ["Peter Jackson Regie.", "Rekordgleich mit Titanic und Ben-Hur.", "Alle Nominierungen in Kategorien gewonnen."],
+    "hints": [
+      "Peter Jackson Regie.",
+      "Rekordgleich mit Titanic und Ben-Hur.",
+      "Alle Nominierungen in Kategorien gewonnen."
+    ],
     "fact": "Die Rückkehr des Königs gewann 11 Oscars."
   },
   {
@@ -704,7 +616,11 @@
     "answer": 4,
     "unit": "Filme",
     "options": [],
-    "hints": ["Matrix, Reloaded, Revolutions, Resurrections.", "Wachowskis Regie.", "Keanu Reeves als Neo."],
+    "hints": [
+      "Matrix, Reloaded, Revolutions, Resurrections.",
+      "Wachowskis Regie.",
+      "Keanu Reeves als Neo."
+    ],
     "fact": "Die Matrix-Reihe hat 4 Hauptfilme."
   },
   {
@@ -716,7 +632,11 @@
     "answer": 2008,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Walter White und Jesse Pinkman.", "AMC Serie.", "Ende der 2000er."],
+    "hints": [
+      "Walter White und Jesse Pinkman.",
+      "AMC Serie.",
+      "Ende der 2000er."
+    ],
     "fact": "Breaking Bad startete am 20. Januar 2008."
   },
   {
@@ -728,7 +648,11 @@
     "answer": 5,
     "unit": "Filme",
     "options": [],
-    "hints": ["John McClane.", "Vom ersten bis zum letzten.", "Fünf Actionfilme."],
+    "hints": [
+      "John McClane.",
+      "Vom ersten bis zum letzten.",
+      "Fünf Actionfilme."
+    ],
     "fact": "Es gibt 5 Die-Hard-Filme mit Bruce Willis (1988-2013)."
   },
   {
@@ -740,7 +664,11 @@
     "answer": 195,
     "unit": "Minuten",
     "options": [],
-    "hints": ["James Cameron Regie.", "Über drei Stunden.", "Leonardo DiCaprio und Kate Winslet."],
+    "hints": [
+      "James Cameron Regie.",
+      "Über drei Stunden.",
+      "Leonardo DiCaprio und Kate Winslet."
+    ],
     "fact": "Titanic hat eine Laufzeit von 195 Minuten (3 h 15 min)."
   },
   {
@@ -752,7 +680,11 @@
     "answer": 1993,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Steven Spielberg Regie.", "Dinosaurier auf einer Insel.", "90er Jahre Blockbuster."],
+    "hints": [
+      "Steven Spielberg Regie.",
+      "Dinosaurier auf einer Insel.",
+      "90er Jahre Blockbuster."
+    ],
     "fact": "Jurassic Park erschien 1993."
   },
   {
@@ -764,7 +696,11 @@
     "answer": 6,
     "unit": "Darsteller",
     "options": [],
-    "hints": ["Rachel, Monica, Phoebe, Joey, Chandler, Ross.", "NBC Sitcom.", "Sechs Freunde."],
+    "hints": [
+      "Rachel, Monica, Phoebe, Joey, Chandler, Ross.",
+      "NBC Sitcom.",
+      "Sechs Freunde."
+    ],
     "fact": "Friends hat 6 Hauptdarsteller."
   },
   {
@@ -776,68 +712,12 @@
     "answer": 1994,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Quentin Tarantino Regie.", "Palme d'Or in Cannes.", "90er Jahre Kultfilm."],
+    "hints": [
+      "Quentin Tarantino Regie.",
+      "Palme d'Or in Cannes.",
+      "90er Jahre Kultfilm."
+    ],
     "fact": "Pulp Fiction erschien 1994."
-  },
-  {
-    "id": "film_016",
-    "category": "Filme & Serien",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Wer spielte den Iron Man im Marvel Cinematic Universe?",
-    "answer": "Robert Downey Jr.",
-    "unit": "",
-    "options": ["Chris Evans", "Robert Downey Jr.", "Chris Hemsworth", "Mark Ruffalo"],
-    "hints": ["Tony Stark.", "Erster Avengers Film.", "Spruch: Ich bin Iron Man."],
-    "fact": "Robert Downey Jr. spielte Tony Stark / Iron Man."
-  },
-  {
-    "id": "film_017",
-    "category": "Filme & Serien",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welcher Film erhielt den Oscar für den besten Film 2020 (für 2019)?",
-    "answer": "Parasite",
-    "unit": "",
-    "options": ["1917", "Joker", "Parasite", "Once Upon a Time in Hollywood"],
-    "hints": ["Südkoreanischer Film.", "Bong Joon-ho Regie.", "Erster nicht-englischsprachiger Bester Film."],
-    "fact": "Parasite (2019) gewann den Oscar für den besten Film 2020."
-  },
-  {
-    "id": "film_018",
-    "category": "Filme & Serien",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Wer regierte Inception (2010)?",
-    "answer": "Christopher Nolan",
-    "unit": "",
-    "options": ["Steven Spielberg", "Christopher Nolan", "James Cameron", "Quentin Tarantino"],
-    "hints": ["Traumwelten.", "Leonardo DiCaprio Hauptrolle.", "Britisch-US-amerikanischer Regisseur."],
-    "fact": "Christopher Nolan regierte Inception."
-  },
-  {
-    "id": "film_019",
-    "category": "Filme & Serien",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches ist der höchste Oscar für einen Film?",
-    "answer": "Bester Film",
-    "unit": "",
-    "options": ["Bester Regisseur", "Bester Film", "Bester Hauptdarsteller", "Beste Kamera"],
-    "hints": ["Hauptkategorie am Abend.", "Best Picture.", "Wird zuletzt verliehen."],
-    "fact": "Der Oscar für den besten Film ist die höchste Auszeichnung."
-  },
-  {
-    "id": "film_020",
-    "category": "Filme & Serien",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Wer spielt den Joker in The Dark Knight (2008)?",
-    "answer": "Heath Ledger",
-    "unit": "",
-    "options": ["Joaquin Phoenix", "Heath Ledger", "Jack Nicholson", "Jared Leto"],
-    "hints": ["Christopher Nolan Regie.", "Postum Oscar für besten Nebendarsteller.", "Chaos-Agent."],
-    "fact": "Heath Ledger spielte den Joker in The Dark Knight."
   },
   {
     "id": "game_001",
@@ -848,7 +728,11 @@
     "answer": 2000,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Es startete als kostenlose Modifikation für Half-Life.", "Der Release fand um die Jahrtausendwende statt.", "Es erschien nach Half-Life (1998), aber vor Warcraft III (2002)."],
+    "hints": [
+      "Es startete als kostenlose Modifikation für Half-Life.",
+      "Der Release fand um die Jahrtausendwende statt.",
+      "Es erschien nach Half-Life (1998), aber vor Warcraft III (2002)."
+    ],
     "fact": "Counter-Strike 1.0 erschien am 8. November 2000 über Valve."
   },
   {
@@ -860,7 +744,11 @@
     "answer": 300,
     "unit": "Millionen",
     "options": [],
-    "hints": ["Bestverkauftes Videospiel aller Zeiten.", "Markus Notch Persson / Mojang.", "Dreihundert Millionen Marke überschritten."],
+    "hints": [
+      "Bestverkauftes Videospiel aller Zeiten.",
+      "Markus Notch Persson / Mojang.",
+      "Dreihundert Millionen Marke überschritten."
+    ],
     "fact": "Minecraft hat über 300 Millionen Exemplare verkauft."
   },
   {
@@ -872,7 +760,11 @@
     "answer": 2004,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Blizzard MMORPG.", "Warcraft-Universum.", "Mitte der 2000er."],
+    "hints": [
+      "Blizzard MMORPG.",
+      "Warcraft-Universum.",
+      "Mitte der 2000er."
+    ],
     "fact": "World of Warcraft erschien am 23. November 2004."
   },
   {
@@ -884,7 +776,11 @@
     "answer": 250,
     "unit": "Millionen",
     "options": [],
-    "hints": ["Epic Games Battle Royale.", "Kostenlos spielbar.", "Quarter Milliarde Accounts."],
+    "hints": [
+      "Epic Games Battle Royale.",
+      "Kostenlos spielbar.",
+      "Quarter Milliarde Accounts."
+    ],
     "fact": "Fortnite hatte im März 2019 über 250 Millionen Spieler."
   },
   {
@@ -896,7 +792,11 @@
     "answer": 1994,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Bethesda Rollenspiel.", "Mitte der 90er Jahre.", "Vor Daggerfall (1996)."],
+    "hints": [
+      "Bethesda Rollenspiel.",
+      "Mitte der 90er Jahre.",
+      "Vor Daggerfall (1996)."
+    ],
     "fact": "The Elder Scrolls: Arena erschien 1994."
   },
   {
@@ -908,7 +808,11 @@
     "answer": 195,
     "unit": "Millionen",
     "options": [],
-    "hints": ["Rockstar Games.", "Eines der bestverkauften Spiele.", "Fast zweihundert Millionen."],
+    "hints": [
+      "Rockstar Games.",
+      "Eines der bestverkauften Spiele.",
+      "Fast zweihundert Millionen."
+    ],
     "fact": "GTA V hat über 195 Millionen Kopien verkauft."
   },
   {
@@ -920,7 +824,11 @@
     "answer": 1998,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Valve Debüt.", "Gordon Freeman.", "Ende der 90er Jahre."],
+    "hints": [
+      "Valve Debüt.",
+      "Gordon Freeman.",
+      "Ende der 90er Jahre."
+    ],
     "fact": "Half-Life erschien am 19. November 1998."
   },
   {
@@ -932,7 +840,11 @@
     "answer": 2000,
     "unit": "Millionen USD",
     "options": [],
-    "hints": ["Rockstar Red Dead Redemption 2 oder GTA VI Schätzungen.", "Zweistellige Milliardenregion in Entwicklungskosten.", "Far über 100 Millionen."],
+    "hints": [
+      "Rockstar Red Dead Redemption 2 oder GTA VI Schätzungen.",
+      "Zweistellige Milliardenregion in Entwicklungskosten.",
+      "Far über 100 Millionen."
+    ],
     "fact": "Entwicklungskosten von AAA-Titeln können über 200 Millionen USD betragen."
   },
   {
@@ -944,7 +856,11 @@
     "answer": 2015,
     "unit": "Jahr",
     "options": [],
-    "hints": ["CD Projekt RED.", "Geralt von Riva.", "Mitte der 2010er."],
+    "hints": [
+      "CD Projekt RED.",
+      "Geralt von Riva.",
+      "Mitte der 2010er."
+    ],
     "fact": "The Witcher 3 erschien am 19. Mai 2015."
   },
   {
@@ -956,7 +872,11 @@
     "answer": 150,
     "unit": "Millionen",
     "options": [],
-    "hints": ["Riot Games MOBA.", "Einer der größten Esports-Titel.", "Ein- und halbes Hundert Millionen."],
+    "hints": [
+      "Riot Games MOBA.",
+      "Einer der größten Esports-Titel.",
+      "Ein- und halbes Hundert Millionen."
+    ],
     "fact": "League of Legends hatte ca. 150 Millionen monatlich aktive Spieler."
   },
   {
@@ -968,7 +888,11 @@
     "answer": 1993,
     "unit": "Jahr",
     "options": [],
-    "hints": ["id Software.", "Ego-Shooter Meilenstein.", "90er Jahre."],
+    "hints": [
+      "id Software.",
+      "Ego-Shooter Meilenstein.",
+      "90er Jahre."
+    ],
     "fact": "Doom erschien am 10. Dezember 1993."
   },
   {
@@ -980,7 +904,11 @@
     "answer": 500,
     "unit": "Millionen",
     "options": [],
-    "hints": ["Alexey Pajitnov.", "Mehr als Minecraft auf allen Plattformen gerechnet.", "Fünfhundert Millionen."],
+    "hints": [
+      "Alexey Pajitnov.",
+      "Mehr als Minecraft auf allen Plattformen gerechnet.",
+      "Fünfhundert Millionen."
+    ],
     "fact": "Tetris wird mit über 500 Millionen verkauften Exemplaren angegeben."
   },
   {
@@ -992,20 +920,12 @@
     "answer": 1998,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Blizzard Echtzeit-Strategie.", "Terraner, Zerg, Protoss.", "Vor Warcraft III (2002)."],
+    "hints": [
+      "Blizzard Echtzeit-Strategie.",
+      "Terraner, Zerg, Protoss.",
+      "Vor Warcraft III (2002)."
+    ],
     "fact": "StarCraft erschien am 31. März 1998."
-  },
-  {
-    "id": "game_014",
-    "category": "PC-Games",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Wer entwickelte Portal?",
-    "answer": "Valve",
-    "unit": "",
-    "options": ["Blizzard", "Valve", "id Software", "Bethesda"],
-    "hints": ["Aperture Science.", "GlaDOS.", "Half-Life-Universum."],
-    "fact": "Portal wurde von Valve entwickelt."
   },
   {
     "id": "game_015",
@@ -1016,67 +936,11 @@
     "answer": 2000,
     "unit": "Jahr",
     "options": [],
-    "hints": ["Blizzard Action-RPG.", "Jahrtausendwende.", "Vor Diablo III (2012)."],
+    "hints": [
+      "Blizzard Action-RPG.",
+      "Jahrtausendwende.",
+      "Vor Diablo III (2012)."
+    ],
     "fact": "Diablo II erschien am 29. Juni 2000."
-  },
-  {
-    "id": "game_016",
-    "category": "PC-Games",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welches Unternehmen entwickelte The Sims?",
-    "answer": "Maxis",
-    "unit": "",
-    "options": ["Electronic Arts", "Maxis", "Blizzard", "Valve"],
-    "hints": ["Will Wright.", "Lebenssimulation.", "Später Teil von EA."],
-    "fact": "The Sims wurde von Maxis entwickelt."
-  },
-  {
-    "id": "game_017",
-    "category": "PC-Games",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Welches Spiel gilt als populärstes Battle Royale (Release 2017)?",
-    "answer": "PUBG",
-    "unit": "",
-    "options": ["Fortnite", "PUBG", "Apex Legends", "Warzone"],
-    "hints": ["PlayerUnknown's Battlegrounds.", "100 Spieler auf einer Insel.", "Vor Fortnite populär geworden."],
-    "fact": "PUBG popularisierte das Battle Royale Genre ab 2017."
-  },
-  {
-    "id": "game_018",
-    "category": "PC-Games",
-    "type": "multiple_choice",
-    "difficulty": "hard",
-    "question": "Welches ist das meistverkaufte PC-Spiel aller Zeiten (exkl. Konsolen-Ports)?",
-    "answer": "Minecraft",
-    "unit": "",
-    "options": ["Tetris", "Minecraft", "GTA V", "The Sims"],
-    "hints": ["Sandkasten-Spiel.", "Mojang / Microsoft.", "Mehrere hundert Millionen."],
-    "fact": "Minecraft gilt als meistverkauftes Videospiel aller Zeiten."
-  },
-  {
-    "id": "game_019",
-    "category": "PC-Games",
-    "type": "multiple_choice",
-    "difficulty": "medium",
-    "question": "Wer entwickelt die Assassin's Creed Reihe?",
-    "answer": "Ubisoft",
-    "unit": "",
-    "options": ["EA", "Ubisoft", "Activision", "Bethesda"],
-    "hints": ["Animus und historische Meuchelmörder.", "Französischer Publisher.", "Jährliche Ableger."],
-    "fact": "Assassin's Creed wird von Ubisoft entwickelt."
-  },
-  {
-    "id": "game_020",
-    "category": "PC-Games",
-    "type": "multiple_choice",
-    "difficulty": "easy",
-    "question": "Welches Spiel enthält den Charakter Lara Croft?",
-    "answer": "Tomb Raider",
-    "unit": "",
-    "options": ["Uncharted", "Tomb Raider", "Resident Evil", "Metroid"],
-    "hints": ["Archäologin und Abenteurerin.", "Core Design / Crystal Dynamics.", "Ikone Frauenfigur."],
-    "fact": "Lara Croft ist die Hauptfigur von Tomb Raider."
   }
 ]

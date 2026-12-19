@@ -73,6 +73,7 @@ class QuizPokerEngine {
     this.potWinners = [];
     this.message = '';
     this.allInAutoReveal = false;
+    this.answersLocked = false; // true, sobald alle ihre Antwort eingetragen haben
   }
 
   /* ---------- Config ---------- */
@@ -176,6 +177,7 @@ class QuizPokerEngine {
     this.potWinners = []; this.message = '';
     this.currentPlayerIndex = -1;
     this.allInAutoReveal = false;
+    this.answersLocked = false;
 
     this._assignButtons();
     this._postBlinds();
@@ -471,9 +473,20 @@ class QuizPokerEngine {
     const p = this.players.find(x => x.id === playerId);
     if (!p) return false;
     if (p.status === 'FOLDED' || p.status === 'BUSTED') return false;
+    // Einmal eingetragen = unveränderbar (und nach dem Sperren ohnehin alles zu)
+    if (this.answersLocked) return false;
+    if (this.showdownInputs[playerId] !== undefined) return false;
     this.showdownInputs[playerId] = answer;
     this._calculateDeviation(p);
     return true;
+  }
+
+  lockAnswers() {
+    this.answersLocked = true;
+  }
+
+  pendingAnswerPlayers() {
+    return this.players.filter(p => (p.status === 'ACTIVE' || p.status === 'ALL_IN') && this.showdownInputs[p.id] === undefined);
   }
 
   _calculateDeviation(p) {
@@ -617,6 +630,7 @@ class QuizPokerEngine {
       potWinners: this.potWinners,
       message: this.message,
       allInAutoReveal: this.allInAutoReveal,
+      answersLocked: this.answersLocked,
       config: this.config
     };
   }
@@ -639,6 +653,7 @@ class QuizPokerEngine {
     this.potWinners = state.potWinners || [];
     this.message = state.message || '';
     this.allInAutoReveal = !!state.allInAutoReveal;
+    this.answersLocked = !!state.answersLocked;
     if (state.config) this.setConfig(state.config);
 
     if (Array.isArray(state.players)) {

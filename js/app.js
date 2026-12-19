@@ -21,7 +21,8 @@ let showdownActive = false;
 /* ---------- Online-Modus (Host = autoritativ, Gast = Mirror) ---------- */
 let netMode = null; // null | 'host' | 'guest'
 let netMyId = null; // eigene Spieler-ID in der Host-Engine
-let inputPurpose = 'showdown'; // 'early' = Antwort direkt bei der Frage, 'showdown' = Eingabe in der Endphase
+let inputPurpose = 'showdown'; // 'answerphase' = Pflichtantwort zu Rundenbeginn, 'showdown' = Eingabe in der Endphase
+let remoteAnsweredCount = 0; // Gast: Anzahl aller abgegebenen Antworten (vom Host mitgesendet)
 let lobbyPlayers = []; // Gast-Spiegel der Lobbyliste
 let myLobbyName = '';
 
@@ -160,15 +161,7 @@ $('btn-remove-player').onclick = () => {
 
 function collectConfig() {
   const blinds = $('cfg-blinds').value.split('/').map(Number);
-  const typeEst = $('type-estimate').checked;
-  const typeMult = $('type-multiple').checked;
-  const onlyEst = $('type-only-estimate').checked;
-
-  let questionTypes = ['all'];
-  if (onlyEst) questionTypes = ['estimate'];
-  else if (typeEst && typeMult) questionTypes = ['all'];
-  else if (typeEst) questionTypes = ['estimate'];
-  else if (typeMult) questionTypes = ['multiple_choice'];
+  const questionTypes = ['estimate']; // nur Schätzfragen
 
   const categories = [];
   if ($('cat-allgemein').checked) categories.push('Allgemeinwissen');
@@ -190,11 +183,9 @@ function collectConfig() {
 function pickQuestion() {
   if (!engine || !questions.length) return null;
   const cfg = engine.config;
-  const pool = questions.filter(q =>
-    cfg.categories.includes(q.category) &&
-    (cfg.questionTypes.includes('all') || cfg.questionTypes.includes(q.type))
-  );
-  const source = pool.length ? pool : questions;
+  const estimates = questions.filter(q => q.type === 'estimate');
+  const pool = estimates.filter(q => cfg.categories.includes(q.category));
+  const source = pool.length ? pool : estimates;
   const available = source.filter(q => !usedIds.has(q.id));
   const list = available.length ? available : source;
   if (!list.length) return null;
@@ -288,7 +279,6 @@ function renderGame() {
   const qText = $('question-text');
   const qMeta = $('question-meta');
   const hints = $('hints-container');
-  const river = $('river-options');
   const bar = $('action-bar');
 
   if (engine.phase === 'IDLE') {
@@ -299,7 +289,6 @@ function renderGame() {
     } else {
       qCard.classList.add('hidden');
       hints.classList.add('hidden');
-      river.classList.add('hidden');
       bar.classList.add('hidden');
       $('game-message').textContent = 'Warte auf Spielstart';
       return;
@@ -313,7 +302,7 @@ function renderGame() {
     qMeta.innerHTML = `
       <span class="meta-chip">${engine.question.category}</span>
       <span class="meta-chip">${engine.question.difficulty}</span>
-      <span class="meta-chip">${engine.question.type === 'estimate' ? 'Schätzfrage' : 'Multiple-Choice'}</span>
+      <span class="meta-chip">Schätzfrage</span>
     `;
   } else {
     qCard.classList.add('hidden');
@@ -338,20 +327,13 @@ function renderGame() {
     }
   });
 
-  // Multiple-Choice options appear only on the River
-  if (engine.phase === 'RIVER' && engine.question && engine.question.type === 'multiple_choice') {
-    river.classList.remove('hidden');
-    ['A', 'B', 'C', 'D'].forEach((letter, i) => {
-      const el = river.querySelector('#opt-' + letter);
-      el.textContent = letter + '. ' + (engine.question.options[i] || '');
-    });
-  } else {
-    river.classList.add('hidden');
-  }
+  // Antwortphase läuft, bis alle geantwortet haben und gesperrt ist
+  const answering = !!engine.question && !engine.answersLocked && ['PRE_FLOP', 'FLOP', 'TURN', 'RIVER'].includes(engine.phase);
+  qCard.classList.toggle('awaiting-answers', answering);
 
-  // Action bar
+  // Action bar (erst nach der Antwortphase aktiv)
   currentActivePlayerId = engine.currentPlayerIndex >= 0 ? engine.players[engine.currentPlayerIndex].id : null;
-  const bettingPhase = ['PRE_FLOP', 'FLOP', 'TURN', 'RIVER'].includes(engine.phase);
+  const bettingPhase = ['PRE_FLOP', 'FLOP', 'TURN', 'RIVER'].includes(engine.phase) && !answering;
   if (bettingPhase) {
     bar.classList.remove('hidden');
     updateActionButtons();
@@ -363,41 +345,61 @@ function renderGame() {
   // Message
   $('game-message').textContent = engine.message || '';
 
-  // Antwort-Leiste direkt unter der Frage (ab Pre-Flop beantwortbar)
+  // Antwort-Leiste direkt unter der Frage: Pflichtantwort zu Rundenbeginn, danach gesperrt
   const answerBar = $('answer-bar');
   if (answerBar) {
     const inRound = ['PRE_FLOP', 'FLOP', 'TURN', 'RIVER', 'SHOWDOWN_INPUT'].includes(engine.phase);
     const showAns = !!engine.question && inRound;
     answerBar.classList.toggle('hidden', !showAns);
+    answerBar.classList.toggle('answering', showAns && !engine.answersLocked);
+    answerBar.classList.toggle('locked', showAns && engine.answersLocked);
     if (showAns) {
       const btn = $('btn-enter-answer');
       const txt = $('answer-status-text');
+      const fill = $('answer-progress-fill');
+      const pool = engine.players.filter(p => p.status === 'ACTIVE' || p.status === 'ALL_IN');
+      const locked = engine.answersLocked;
+      btn.classList.toggle('hidden', locked);
       if (netMode) {
-        const me = engine.players.find(p => p.id === netMyId);
         const mine = engine.showdownInputs[netMyId];
-        const entries = Object.keys(engine.showdownInputs).length;
-        const canAnswer = !!me && (me.status === 'ACTIVE' || me.status === 'ALL_IN');
-        btn.disabled = !canAnswer;
-        btn.textContent = mine !== undefined ? '✍️ Antwort ändern' : '✍️ Antwort eingeben';
-        txt.textContent = mine !== undefined
-          ? `✓ Deine Antwort: ${mine} (${entries} abgegeben)`
-          : '✍️ Noch keine Antwort – wer näher dran ist, gewinnt!';
+        const answered = netMode === 'host'
+          ? pool.filter(p => engine.showdownInputs[p.id] !== undefined).length
+          : remoteAnsweredCount;
+        if (fill) fill.style.width = pool.length ? Math.round(answered / pool.length * 100) + '%' : '0%';
+        if (locked) {
+          txt.textContent = `🔒 Antworten gesperrt · ${answered}/${pool.length} · deine: ${mine ?? '–'}`;
+        } else if (mine !== undefined) {
+          btn.classList.add('hidden');
+          txt.textContent = `✓ Deine Antwort: ${mine} · gesperrt (${answered}/${pool.length})`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = '✍️ Antwort eingeben';
+          txt.textContent = `✍️ Runde startet erst, wenn alle geantwortet haben (${answered}/${pool.length})`;
+        }
       } else {
-        const cur = engine.currentPlayerIndex >= 0 ? engine.players[engine.currentPlayerIndex] : null;
-        const pool = engine.players.filter(p => p.status === 'ACTIVE' || p.status === 'ALL_IN');
-        const answered = pool.filter(p => engine.showdownInputs[p.id] !== undefined).length;
-        btn.disabled = !cur;
-        btn.textContent = cur ? `✍️ ${cur.name} antworten` : '✍️ Antwort eingeben';
-        txt.textContent = `✓ ${answered}/${pool.length} Antworten – wer näher dran ist, gewinnt!`;
+        const pending = engine.pendingAnswerPlayers();
+        const answered = pool.length - pending.length;
+        if (fill) fill.style.width = pool.length ? Math.round(answered / pool.length * 100) + '%' : '0%';
+        if (locked) {
+          txt.textContent = `🔒 Alle Antworten gesperrt (${answered}/${pool.length})`;
+        } else {
+          btn.disabled = !pending.length;
+          btn.textContent = pending.length ? `✍️ ${pending[0].name} antworten` : '✍️ Antworten laufen…';
+          txt.textContent = `✍️ Jeder muss antworten (${answered}/${pool.length}) – danach ist alles gesperrt!`;
+        }
       }
     }
   }
+
+  // Antwortphase: nächsten Spieler automatisch zur Eingabe auffordern
+  if (answering) maybePromptAnswerPhase();
 
   // Showdown / Fold-End states
   if (netMode) {
     // Online: jeder gibt nur die eigene Antwort ein (kein Privacy-Gate nötig)
     if (engine.phase === 'SHOWDOWN_INPUT') {
-      openOwnShowdownInput();
+      if (netMode === 'host' && allShowdownAnswered()) onlineReveal();
+      else openOwnShowdownInput();
     } else if (engine.phase === 'ROUND_END' && !$('showdown-reveal').classList.contains('active')) {
       showFoldResult();
     }
@@ -496,18 +498,18 @@ $('btn-allin').onclick = () => { audio.allin(); act(ACTIONS.ALL_IN); };
 
 // Antwort direkt bei der Frage eingeben (jederzeit während der Runde änderbar)
 $('btn-enter-answer').onclick = () => {
-  if (!engine || !engine.question) return;
-  inputPurpose = 'early';
+  if (!engine || !engine.question || engine.answersLocked) return;
+  inputPurpose = 'answerphase';
   if (netMode) {
     const me = engine.players.find(p => p.id === netMyId);
     if (!me || (me.status !== 'ACTIVE' && me.status !== 'ALL_IN')) return;
+    if (engine.showdownInputs[netMyId] !== undefined) return; // schon eingetragen = gesperrt
     currentActivePlayerId = netMyId;
     openInputPanel();
   } else {
-    // Pass-and-Play: nur der Spieler am Zug, nach Privacy-Gate
-    const cur = engine.currentPlayerIndex >= 0 ? engine.players[engine.currentPlayerIndex] : null;
-    if (!cur) return;
-    openPrivacyGate(cur.id);
+    const pending = engine.pendingAnswerPlayers();
+    if (!pending.length) return;
+    openPrivacyGate(pending[0].id);
   }
 };
 
@@ -627,37 +629,17 @@ function openInputPanel() {
   $('input-unit').textContent = q.unit || '';
   $('input-hint').textContent = '';
 
-  $('input-estimate').classList.add('hidden');
-  $('input-mc').classList.add('hidden');
+  // Nur Schätzfragen: immer das Zahlenfeld
+  $('input-estimate').classList.remove('hidden');
+  const inp = $('input-estimate-val');
+  inp.value = '';
+  inp.focus();
+  inp.onkeypress = (e) => { if (e.key === 'Enter') $('btn-input-confirm').click(); };
 
-  if (q.type === 'estimate') {
-    $('input-estimate').classList.remove('hidden');
-    const inp = $('input-estimate-val');
-    inp.value = '';
-    inp.focus();
-    inp.onkeypress = (e) => { if (e.key === 'Enter') $('btn-input-confirm').click(); };
-  } else {
-    $('input-mc').classList.remove('hidden');
-    $('input-mc').querySelectorAll('.mc-btn').forEach(btn => {
-      btn.classList.remove('selected');
-      btn.onclick = () => {
-        $('input-mc').querySelectorAll('.mc-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-      };
-    });
-  }
-
-  // Ein einziger Bestätigen-Handler – je nach Fragetyp
   $('btn-input-confirm').onclick = () => {
-    if (q.type === 'estimate') {
-      const val = $('input-estimate-val').value.trim();
-      if (val === '') return audio.error();
-      submitInput(val);
-    } else {
-      const sel = $('input-mc').querySelector('.mc-btn.selected');
-      if (!sel) return audio.error();
-      submitInput(sel.dataset.opt);
-    }
+    const val = $('input-estimate-val').value.trim();
+    if (val === '') return audio.error();
+    submitInput(val);
   };
 
   $('input-panel').classList.add('active');
@@ -670,7 +652,8 @@ function submitInput(answer) {
     engine.showdownInputs[netMyId] = answer;
     audio.chip();
     $('input-panel').classList.remove('active');
-    $('game-message').textContent = 'Antwort gesendet – warte auf die anderen…';
+    renderGame();
+    $('game-message').textContent = '✓ Antwort gesendet – gesperrt, warte auf die anderen…';
     return;
   }
   if (netMode === 'host') {
@@ -678,6 +661,7 @@ function submitInput(answer) {
     audio.chip();
     saveState();
     $('input-panel').classList.remove('active');
+    maybeLockAnswers();
     broadcastState();
     if (engine.phase === PHASES.SHOWDOWN_INPUT && allShowdownAnswered()) {
       onlineReveal();
@@ -690,9 +674,11 @@ function submitInput(answer) {
   audio.chip();
   saveState();
   $('input-panel').classList.remove('active');
-  if (inputPurpose === 'early') {
-    // Frühe Antwort: einfach zurück ins Spiel, Wettrunde geht weiter
-    renderGame();
+  if (inputPurpose === 'answerphase') {
+    // Zu Rundenbeginn: nächsten Spieler holen oder Antworten sperren
+    const pending = engine.pendingAnswerPlayers();
+    if (pending.length) openPrivacyGate(pending[0].id);
+    else finishAnswerPhase();
     return;
   }
 
@@ -715,9 +701,7 @@ function showReveal(alreadyRevealed = false) {
   if (!alreadyRevealed) engine.revealAnswers();
 
   $('showdown-reveal').classList.add('active');
-  const correct = q.type === 'estimate'
-    ? String(q.answer) + (q.unit ? ' ' + q.unit : '')
-    : (q.options[['A', 'B', 'C', 'D'].indexOf(String(q.answer))] || q.answer);
+  const correct = String(q.answer) + (q.unit ? ' ' + q.unit : '');
   $('reveal-answer').textContent = 'Richtige Antwort: ' + correct;
   $('reveal-fact').textContent = q.fact || '';
 
@@ -789,9 +773,7 @@ function showFoldResult() {
   if (!q) return;
 
   $('showdown-reveal').classList.add('active');
-  const correct = q.type === 'estimate'
-    ? String(q.answer) + (q.unit ? ' ' + q.unit : '')
-    : (q.options[['A', 'B', 'C', 'D'].indexOf(String(q.answer))] || q.answer);
+  const correct = String(q.answer) + (q.unit ? ' ' + q.unit : '');
   $('reveal-answer').textContent = 'Richtige Antwort: ' + correct;
   $('reveal-fact').textContent = q.fact || '';
 
@@ -959,6 +941,9 @@ function genRoomCode() {
 
 function sanitizeStateFor(playerId) {
   const st = JSON.parse(JSON.stringify(engine.getState()));
+  st.answeredCount = engine.players.filter(p =>
+    (p.status === 'ACTIVE' || p.status === 'ALL_IN') && engine.showdownInputs[p.id] !== undefined
+  ).length;
   const revealed = st.phase === PHASES.SHOWDOWN_REVEAL || st.phase === PHASES.ROUND_END;
   if (st.question && !revealed) delete st.question.answer;
   if (!revealed) {
@@ -993,6 +978,47 @@ function onlineReveal() {
   showReveal(true); // Button führt wie lokal weiter zur Auszahlung (renderPayout)
 }
 
+function maybeLockAnswers() {
+  if (netMode !== 'host' || !engine || engine.answersLocked) return;
+  if (engine.pendingAnswerPlayers().length === 0) engine.lockAnswers();
+}
+
+function finishAnswerPhase() {
+  if (!engine) return;
+  engine.lockAnswers();
+  inputPurpose = 'showdown';
+  saveState();
+  if (netMode === 'host') broadcastState();
+  renderGame();
+}
+
+function maybePromptAnswerPhase() {
+  if (!engine || !engine.question || engine.answersLocked) return;
+  if (!['PRE_FLOP', 'FLOP', 'TURN', 'RIVER'].includes(engine.phase)) return;
+  if ($('privacy-gate').classList.contains('active') || $('input-panel').classList.contains('active') || $('showdown-reveal').classList.contains('active')) return;
+  if (netMode === 'guest') {
+    const me = engine.players.find(p => p.id === netMyId);
+    if (me && (me.status === 'ACTIVE' || me.status === 'ALL_IN') && engine.showdownInputs[netMyId] === undefined) {
+      inputPurpose = 'answerphase';
+      currentActivePlayerId = netMyId;
+      openInputPanel();
+    }
+    return;
+  }
+  const pending = engine.pendingAnswerPlayers();
+  if (!pending.length) {
+    if (netMode === 'host') { engine.lockAnswers(); broadcastState(); renderGame(); }
+    return;
+  }
+  inputPurpose = 'answerphase';
+  if (netMode === 'host') {
+    if (pending[0].id === netMyId) { currentActivePlayerId = netMyId; openInputPanel(); }
+    // Gast-Spieler werden über ihren eigenen Broadcast aufgefordert
+  } else {
+    openPrivacyGate(pending[0].id);
+  }
+}
+
 function openOwnShowdownInput() {
   if (!netMode || !engine || engine.phase !== PHASES.SHOWDOWN_INPUT) return false;
   if ($('input-panel').classList.contains('active') || $('showdown-reveal').classList.contains('active')) return true;
@@ -1023,6 +1049,7 @@ function hostNewGame() {
 function applyRemoteState(data) {
   const st = data.state;
   if (!st) return;
+  remoteAnsweredCount = st.answeredCount || 0;
   engine.loadState(st);
   if (st.question && st.question.id) usedIds.add(st.question.id);
   if (data.gameOver) { showGameOver(); return; }
@@ -1057,6 +1084,7 @@ function handleNetMessage(data, conn) {
     } else if (data.type === 'answer') {
       engine.setShowdownInput(data.playerId, data.answer);
       saveState();
+      maybeLockAnswers();
       broadcastState();
       if (engine.phase === PHASES.SHOWDOWN_INPUT && allShowdownAnswered()) onlineReveal();
       else renderGame();

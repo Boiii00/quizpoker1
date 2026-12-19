@@ -83,10 +83,8 @@
           <label class="row check"><input type="checkbox" id="cat-allgemein" checked> Allgemeinwissen</label>
           <label class="row check"><input type="checkbox" id="cat-filme" checked> Filme & Serien</label>
           <label class="row check"><input type="checkbox" id="cat-games" checked> PC-Games</label>
-          <h3 style="margin-top:1rem">Frage-Typ</h3>
-          <label class="row check"><input type="checkbox" id="type-estimate" checked> Schätzfragen</label>
-          <label class="row check"><input type="checkbox" id="type-multiple" checked> Multiple-Choice</label>
-          <label class="row check"><input type="checkbox" id="type-only-estimate"> Nur Schätzfragen</label>
+          <h3 style="margin-top:1rem">Spielmodus</h3>
+          <p class="hint">Nur Schätzfragen: Zu Rundenbeginn trägt jeder seine Antwort ein (danach gesperrt). Wer am nächsten dran ist, gewinnt den Pot.</p>
         </div>
       </div>
 
@@ -163,6 +161,7 @@
 
         <div id="answer-bar" class="answer-bar hidden">
           <span id="answer-status-text">✍️ Noch keine Antwort</span>
+          <div class="answer-progress"><span id="answer-progress-fill"></span></div>
           <button id="btn-enter-answer" class="btn btn-primary btn-answer">✍️ Antwort eingeben</button>
         </div>
 
@@ -172,12 +171,6 @@
           <div class="hint-slot" id="hint-3"><div class="hint-back">?</div><div class="hint-front hidden">Hinweis 3</div></div>
         </div>
 
-        <div id="river-options" class="river-options hidden">
-          <div class="option-chip" id="opt-A">A</div>
-          <div class="option-chip" id="opt-B">B</div>
-          <div class="option-chip" id="opt-C">C</div>
-          <div class="option-chip" id="opt-D">D</div>
-        </div>
       </div>
 
       <!-- Bottom Action Bar -->
@@ -233,12 +226,6 @@
             <input type="text" id="input-estimate-val" placeholder="0" inputmode="decimal">
             <span id="input-unit"></span>
             <button id="btn-input-confirm" class="btn btn-primary">ANTWORT ABSENDEN</button>
-          </div>
-          <div id="input-mc" class="input-group hidden">
-            <button class="mc-btn" data-opt="A">A</button>
-            <button class="mc-btn" data-opt="B">B</button>
-            <button class="mc-btn" data-opt="C">C</button>
-            <button class="mc-btn" data-opt="D">D</button>
           </div>
         </div>
         <p id="input-hint" class="input-hint"></p>
