@@ -620,6 +620,166 @@ body::before {
   }
 }
 
+/* ============================================================
+   Deluxe Polish II – noch mehr Glanz, Bewegung & Details
+   ============================================================ */
+/* Aufsteigender Goldstaub (hinter der App, nur in den Lücken sichtbar) */
+body::after {
+  content: ""; position: fixed; top: 0; left: 0;
+  width: 3px; height: 3px; border-radius: 50%;
+  background: transparent; pointer-events: none; z-index: -1; opacity: 0.8;
+  box-shadow:
+    8vw 18vh 0 0 rgba(255, 225, 130, 0.85), 22vw 72vh 0 -1px rgba(255, 215, 0, 0.6),
+    34vw 38vh 0 0 rgba(255, 255, 255, 0.55), 47vw 86vh 0 -1px rgba(255, 225, 130, 0.7),
+    58vw 24vh 0 0 rgba(255, 215, 0, 0.65), 69vw 64vh 0 -1px rgba(255, 255, 255, 0.5),
+    81vw 42vh 0 0 rgba(255, 225, 130, 0.8), 92vw 78vh 0 -1px rgba(255, 215, 0, 0.55),
+    15vw 52vh 0 -1px rgba(255, 255, 255, 0.45), 64vw 8vh 0 0 rgba(255, 225, 130, 0.6),
+    40vw 60vh 0 0 rgba(255, 215, 0, 0.5), 86vw 16vh 0 0 rgba(255, 255, 255, 0.5);
+  animation: dustRise 24s ease-in-out infinite alternate;
+}
+@keyframes dustRise { from { transform: translate(0, 0); } to { transform: translate(1.5vw, -5vh); } }
+
+/* Bildschirmwechsel sanft einblenden */
+.screen.active { animation: screenIn 450ms ease both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Logo-Untertitel mit Diamant-Ornament */
+.setup-header .subtitle::after {
+  content: "◆  ◆  ◆"; display: block; margin-top: 0.55rem;
+  color: rgba(255, 215, 0, 0.55); font-size: 0.6rem; letter-spacing: 0.6em; text-indent: 0.6em;
+}
+
+/* Chip-Stapel links/rechts vom Logo (nur auf breiten Screens) */
+.setup-header { position: relative; }
+.setup-header::before, .setup-header::after {
+  content: ""; position: absolute; top: 10px;
+  width: 50px; height: 50px; border-radius: 50%;
+  border: 4px dashed rgba(255,255,255,0.92);
+  pointer-events: none;
+}
+.setup-header::before {
+  left: calc(50% - 350px);
+  background:
+    radial-gradient(circle, rgba(255,255,255,0.92) 0 16%, transparent 17%),
+    radial-gradient(circle at 38% 32%, #ff9a9a, #c11212 68%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255,255,255,0.28), inset 0 -4px 8px rgba(0,0,0,0.3),
+    6px 6px 0 -1px #8b0000, 12px 12px 0 -2px #2d7fe0, 0 10px 22px rgba(0,0,0,0.55);
+}
+.setup-header::after {
+  right: calc(50% - 350px);
+  background:
+    radial-gradient(circle, rgba(255,255,255,0.92) 0 16%, transparent 17%),
+    radial-gradient(circle at 38% 32%, #e0aaff, #7b2bd6 68%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255,255,255,0.28), inset 0 -4px 8px rgba(0,0,0,0.3),
+    6px 6px 0 -1px #9933e6, 12px 12px 0 -2px #00b377, 0 10px 22px rgba(0,0,0,0.55);
+}
+@media (max-width: 920px) { .setup-header::before, .setup-header::after { display: none; } }
+
+/* Filz-Emblem in der Tischmitte */
+.table::after {
+  content: "♠"; position: absolute; left: 50%; top: 54%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(70px, 15vw, 140px); line-height: 1;
+  color: rgba(255, 215, 0, 0.08);
+  z-index: -1; pointer-events: none;
+  text-shadow: 0 0 40px rgba(255,215,0,0.06);
+}
+
+/* Namensschild mit Goldlinie */
+.seat-name {
+  background: linear-gradient(90deg, transparent, rgba(255,215,0,0.55), transparent) bottom / 72% 2px no-repeat;
+  padding-bottom: 4px;
+}
+/* Einsatz als Poker-Chip-Pille */
+.seat-bet {
+  background: linear-gradient(180deg, #ff6b6b, #c20000);
+  color: #fff; border: 1.5px dashed rgba(255,255,255,0.85);
+  border-radius: 999px; padding: 1px 9px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+}
+
+/* Fragekarte: Doppelrahmen + periodischer Glanzstreifen + Eck-Symbole */
+.question-card {
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,215,0,0.12), inset 0 0 0 5px rgba(0,0,0,0.22), inset 0 0 50px rgba(0,0,0,0.3);
+}
+.question-card::after {
+  content: ""; position: absolute; top: -30%; bottom: -30%; width: 34%;
+  left: -50%; transform: skewX(-20deg); pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 180, 0.10), transparent);
+  animation: cardShine 7.5s ease-in-out infinite;
+}
+@keyframes cardShine { 0%, 70% { left: -50%; } 88%, 100% { left: 135%; } }
+.question-tagline::before { content: "♠ "; color: rgba(255,215,0,0.65); }
+.question-tagline::after { content: " ♠"; color: rgba(255,215,0,0.65); }
+
+/* Hinweis-Kacheln schweben sanft (aufgedeckt pulsiert stattdessen das Glühen) */
+.hint-slot { animation: hintFloat 3.4s ease-in-out infinite; }
+.hints-container .hint-slot:nth-child(2) { animation-delay: 0.45s; }
+.hints-container .hint-slot:nth-child(3) { animation-delay: 0.9s; }
+@keyframes hintFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* Buttons: 3D-Lift */
+.btn-action:hover { transform: translateY(-2px); }
+.btn-action:active { transform: translateY(0) scale(0.97); }
+.btn-primary:active, .btn-start:active { transform: translateY(1px) scale(0.98); }
+.chip-preset { transition: transform 140ms ease, border-color 180ms ease, background 180ms ease; }
+.chip-preset:hover { transform: translateY(-2px); }
+.option-chip { background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.38)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 5px 16px rgba(0,0,0,0.4); }
+.option-chip:hover { transform: translateY(-3px); }
+
+/* Raise-Slider als Gold-Regler */
+.raise-slider input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  height: 8px; border-radius: 99px;
+  background: linear-gradient(90deg, #8b0000, #b3540a, #ffd700);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+}
+.raise-slider input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 27px; height: 27px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe98a, #e0aa00 72%);
+  border: 2px dashed rgba(255,255,255,0.85);
+  box-shadow: 0 3px 12px rgba(0,0,0,0.55), 0 0 12px rgba(255,215,0,0.35);
+  cursor: pointer;
+}
+.raise-slider input[type=range]::-moz-range-thumb {
+  width: 25px; height: 25px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe98a, #e0aa00 72%);
+  border: 2px dashed rgba(255,255,255,0.85);
+  box-shadow: 0 3px 12px rgba(0,0,0,0.55); cursor: pointer;
+}
+.raise-slider input[type=range]::-moz-range-track {
+  height: 8px; border-radius: 99px;
+  background: linear-gradient(90deg, #8b0000, #b3540a, #ffd700);
+}
+
+/* Badges & Siegel */
+.phase-badge { animation: badgeGlow 3.2s ease-in-out infinite; }
+@keyframes badgeGlow { 0%,100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 6px rgba(255,215,0,0.10); } 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(255,215,0,0.30); } }
+.privacy-seal { animation: sealPulse 2.4s ease-in-out infinite; }
+@keyframes sealPulse { 0%,100% { opacity: 0.75; } 50% { opacity: 1; text-shadow: 0 0 18px var(--red-glow); } }
+.winner-seal { text-shadow: 0 0 16px rgba(255,215,0,0.35); }
+
+/* Showdown-/Auszahlungs-Listen gestaffelt einblenden */
+.reveal-item, .leaderboard-item { animation: fadeUp 420ms ease both; }
+.reveal-item:nth-child(2), .leaderboard-item:nth-child(2) { animation-delay: 70ms; }
+.reveal-item:nth-child(3), .leaderboard-item:nth-child(3) { animation-delay: 140ms; }
+.reveal-item:nth-child(4), .leaderboard-item:nth-child(4) { animation-delay: 210ms; }
+.reveal-item:nth-child(5), .leaderboard-item:nth-child(5) { animation-delay: 280ms; }
+.reveal-item:nth-child(6), .leaderboard-item:nth-child(6) { animation-delay: 350ms; }
+.reveal-item:nth-child(n+7), .leaderboard-item:nth-child(n+7) { animation-delay: 420ms; }
+
+/* Bestenliste: Platz 1 in Gold */
+.leaderboard-item:first-child {
+  background: linear-gradient(90deg, rgba(255,215,0,0.22), rgba(255,215,0,0.03) 75%);
+  border-radius: 8px;
+}
+.leaderboard-item:first-child .leaderboard-name,
+.leaderboard-item:first-child .leaderboard-rank { color: var(--gold); }
+
 /* Eingabe-Gruppen: umbrechbar statt überlaufend (.hidden gewinnt weiterhin per !important) */
 #input-estimate { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; }
 #input-mc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
