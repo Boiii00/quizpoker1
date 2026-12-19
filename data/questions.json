@@ -942,5 +942,1105 @@
       "Vor Diablo III (2012)."
     ],
     "fact": "Diablo II erschien am 29. Juni 2000."
+  },
+  {
+    "id": "sport_001",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Spieler einer Fußballmannschaft stehen gleichzeitig auf dem Feld?",
+    "answer": "11",
+    "unit": "Spieler",
+    "options": [],
+    "hints": [
+      "Ein Torwart und zehn Feldspieler.",
+      "Standard im Erwachsenenfußball.",
+      "Nach einer Roten Karte wird es weniger."
+    ],
+    "fact": "Eine Fußballmannschaft hat 11 Spieler auf dem Feld."
+  },
+  {
+    "id": "sport_002",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr fand die Fußball-WM in Deutschland statt (das „Sommermärchen“)?",
+    "answer": "2006",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Deutschland war Gastgeber.",
+      "Sieben Spiele im Finale in Berlin.",
+      "Im Sommer nach dem Jahr der Fußball-Europameisterschaft 2004 in Portugal."
+    ],
+    "fact": "Die Fußball-WM 2006 in Deutschland wurde als „Sommermärchen“ gefeiert."
+  },
+  {
+    "id": "sport_003",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Ringe hat das olympische Symbol?",
+    "answer": "5",
+    "unit": "Ringe",
+    "options": [],
+    "hints": [
+      "Sie stehen für die bewohnten Erdteile.",
+      "Blau, Gelb, Schwarz, Grün und Rot.",
+      "Weniger als die zehn Finger."
+    ],
+    "fact": "Das olympische Symbol besteht aus fünf Ringen."
+  },
+  {
+    "id": "sport_004",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie lang ist ein Marathon ungefähr in Kilometern?",
+    "answer": "42",
+    "unit": "Kilometer",
+    "options": [],
+    "hints": [
+      "Die klassische Strecke der Athener zu Marathon.",
+      "Vierzig plus zwei Kilometer.",
+      "Ein Ultramarathon wäre deutlich länger."
+    ],
+    "fact": "Ein Marathon ist etwa 42 Kilometer lang."
+  },
+  {
+    "id": "sport_005",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Sätze muss man bei den Männern im Grand-Slam-Tennis zum Sieg gewinnen?",
+    "answer": "3",
+    "unit": "Sätze",
+    "options": [],
+    "hints": [
+      "Gespielt wird „best of five“.",
+      "Drei gewonnene Sätze entscheiden.",
+      "Ein Tiebreak entscheidet knappe Sätze."
+    ],
+    "fact": "Bei den Männern im Grand Slam braucht man drei gewonnene Sätze."
+  },
+  {
+    "id": "sport_006",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Löcher hat ein regulärer Golfplatz?",
+    "answer": "18",
+    "unit": "Löcher",
+    "options": [],
+    "hints": [
+      "Neun Löcher werden zweimal gespielt.",
+      "Die Standardrunde hat doppelt so viele wie die kurze Runde."
+    ],
+    "fact": "Ein regulärer Golfplatz hat 18 Löcher."
+  },
+  {
+    "id": "sport_007",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr gewann Deutschland erstmals die Fußball-Weltmeisterschaft?",
+    "answer": "1954",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "In der Schweiz, das „Wunder von Bern“.",
+      "Gegen Ungarn im Finale.",
+      "Vor der Weltmeisterschaft 1958 in Schweden."
+    ],
+    "fact": "1954 gewann Deutschland erstmals die Fußball-WM."
+  },
+  {
+    "id": "sport_008",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Spieler einer Eishockeymannschaft stehen gleichzeitig auf dem Eis (inklusive Torwart)?",
+    "answer": "6",
+    "unit": "Spieler",
+    "options": [],
+    "hints": [
+      "Fünf Feldspieler plus Torwart.",
+      "Im Powerplay wird es für ein Team eng.",
+      "Weniger als im Fußball."
+    ],
+    "fact": "Beim Eishockey stehen sechs Spieler pro Team auf dem Eis."
+  },
+  {
+    "id": "sport_009",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "In welcher Zeit in Sekunden lief Usain Bolt den 100-Meter-Weltrekord?",
+    "answer": "9.58",
+    "unit": "Sekunden",
+    "options": [],
+    "hints": [
+      "Unter zehn Sekunden.",
+      "Rekord von 2009 in Berlin.",
+      "Neun Komma fünf acht."
+    ],
+    "fact": "Usain Bolts 100-Meter-Weltrekord beträgt 9,58 Sekunden."
+  },
+  {
+    "id": "sport_010",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Minuten dauert ein reguläres Fußballspiel ohne Nachspielzeit?",
+    "answer": "90",
+    "unit": "Minuten",
+    "options": [],
+    "hints": [
+      "Zwei Halbzeiten zu je 45 Minuten.",
+      "Plus Nachspielzeit obendrauf."
+    ],
+    "fact": "Ein reguläres Fußballspiel dauert 90 Minuten."
+  },
+  {
+    "id": "sport_011",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "In welchem Jahr fanden die ersten Olympischen Spiele der Neuzeit statt?",
+    "answer": "1896",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "In Athen, Griechenland.",
+      "Vor dem Ersten Weltkrieg.",
+      "Ende des 19. Jahrhunderts."
+    ],
+    "fact": "Die ersten Olympischen Spiele der Neuzeit fanden 1896 in Athen statt."
+  },
+  {
+    "id": "sport_012",
+    "category": "Sport",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Spieler einer Handballmannschaft stehen gleichzeitig auf dem Feld (inklusive Torwart)?",
+    "answer": "7",
+    "unit": "Spieler",
+    "options": [],
+    "hints": [
+      "Sechs Feldspieler plus Torwart.",
+      "Ein Auswechselspieler sitzt draußen.",
+      "Weniger als im Fußball."
+    ],
+    "fact": "Beim Handball stehen sieben Spieler pro Team auf dem Feld."
+  },
+  {
+    "id": "geo_001",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie lang ist der Nil ungefähr in Kilometern?",
+    "answer": "6650",
+    "unit": "Kilometer",
+    "options": [],
+    "hints": [
+      "Er fließt durch Ägypten ins Mittelmeer.",
+      "Längster Fluss der Welt (umstritten).",
+      "Über sechseinhalbtausend Kilometer."
+    ],
+    "fact": "Der Nil ist etwa 6.650 Kilometer lang."
+  },
+  {
+    "id": "geo_002",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Wie hoch ist der K2 in Metern?",
+    "answer": "8611",
+    "unit": "Meter",
+    "options": [],
+    "hints": [
+      "Zweithöchster Berg der Erde.",
+      "Im Karakorum an der Grenze Pakistan/China.",
+      "Über achteinhalbtausend Meter."
+    ],
+    "fact": "Der K2 ist 8.611 Meter hoch."
+  },
+  {
+    "id": "geo_003",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Bundesländer hat Österreich?",
+    "answer": "9",
+    "unit": "Bundesländer",
+    "options": [],
+    "hints": [
+      "Weniger als Deutschland hat.",
+      "Wien ist eines davon.",
+      "Einstellig."
+    ],
+    "fact": "Österreich hat neun Bundesländer."
+  },
+  {
+    "id": "geo_004",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Wie lang ist der Äquator ungefähr in Kilometern?",
+    "answer": "40075",
+    "unit": "Kilometer",
+    "options": [],
+    "hints": [
+      "Er umrundet die Erde.",
+      "Vierzigtausend Kilometer.",
+      "Genau einmal um die Erde."
+    ],
+    "fact": "Der Äquator ist etwa 40.075 Kilometer lang."
+  },
+  {
+    "id": "geo_005",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie lang ist der Rhein ungefähr in Kilometern?",
+    "answer": "1233",
+    "unit": "Kilometer",
+    "options": [],
+    "hints": [
+      "Er entspringt in den Schweizer Alpen.",
+      "Mündet bei Rotterdam in die Nordsee.",
+      "Über tausend Kilometer."
+    ],
+    "fact": "Der Rhein ist etwa 1.233 Kilometer lang."
+  },
+  {
+    "id": "geo_006",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Einwohner hat Berlin ungefähr in Millionen?",
+    "answer": "4",
+    "unit": "Millionen",
+    "options": [],
+    "hints": [
+      "Größte Stadt Deutschlands.",
+      "Rund dreieinhalb bis vier Millionen.",
+      "Weniger als das Ruhrgebiet zusammen."
+    ],
+    "fact": "Berlin hat etwa 4 Millionen Einwohner."
+  },
+  {
+    "id": "geo_007",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Welcher ist der breiteste Ozean – wie viele Millionen km² Fläche hat der Pazifik ungefähr?",
+    "answer": "165",
+    "unit": "Millionen km²",
+    "options": [],
+    "hints": [
+      "Er liegt zwischen Asien und Amerika.",
+      "Über ein Drittel der Erdoberfläche ist Wasser.",
+      "Mehr als 150 Millionen Quadratkilometer."
+    ],
+    "fact": "Der Pazifische Ozean ist mit etwa 165 Millionen km² der größte Ozean."
+  },
+  {
+    "id": "geo_008",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Inseln hat Indonesien ungefähr (in Tausend)?",
+    "answer": "17",
+    "unit": "Tausend Inseln",
+    "options": [],
+    "hints": [
+      "Größter Inselstaat der Welt.",
+      "Über siebzehntausend Inseln.",
+      "Mehr als zehntausend."
+    ],
+    "fact": "Indonesien hat etwa 17.000 Inseln."
+  },
+  {
+    "id": "geo_009",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie hoch ist der Mont Blanc ungefähr in Metern?",
+    "answer": "4808",
+    "unit": "Meter",
+    "options": [],
+    "hints": [
+      "Höchster Berg der Alpen.",
+      "An der Grenze Frankreich/Italien.",
+      "Knapp unter fünftausend Metern."
+    ],
+    "fact": "Der Mont Blanc ist etwa 4.808 Meter hoch."
+  },
+  {
+    "id": "geo_010",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie breit ist Deutschland ungefähr von Nord nach Süd in Kilometern?",
+    "answer": "876",
+    "unit": "Kilometer",
+    "options": [],
+    "hints": [
+      "Von der Nordsee bis zu den Alpen.",
+      "Knapp neunhundert Kilometer."
+    ],
+    "fact": "Deutschland ist von Nord nach Süd etwa 876 Kilometer breit."
+  },
+  {
+    "id": "geo_011",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Wie alt ist die Erde ungefähr in Milliarden Jahren?",
+    "answer": "4.5",
+    "unit": "Milliarden Jahre",
+    "options": [],
+    "hints": [
+      "Die Erde entstand vor dem Leben.",
+      "Viereinhalb Milliarden Jahre.",
+      "Nach der Entstehung der Sonne."
+    ],
+    "fact": "Die Erde ist etwa 4,5 Milliarden Jahre alt."
+  },
+  {
+    "id": "geo_012",
+    "category": "Geografie",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Wie groß ist Grönland ungefähr in Millionen km²?",
+    "answer": "2",
+    "unit": "Millionen km²",
+    "options": [],
+    "hints": [
+      "Größte Insel der Welt.",
+      "Weiter als ganz Westeuropa zusammen? Fast.",
+      "Zwei Millionen Quadratkilometer."
+    ],
+    "fact": "Grönland ist etwa 2,16 Millionen km² groß."
+  },
+  {
+    "id": "hist_001",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "In welchem Jahr endete der Zweite Weltkrieg?",
+    "answer": "1945",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "In Europa im Mai, in Asien im September.",
+      "Vor dem Koreakrieg."
+    ],
+    "fact": "Der Zweite Weltkrieg endete 1945."
+  },
+  {
+    "id": "hist_002",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr begann der Erste Weltkrieg?",
+    "answer": "1914",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Attentat von Sarajevo war der Auslöser.",
+      "Vor der russischen Revolution 1917."
+    ],
+    "fact": "Der Erste Weltkrieg begann 1914."
+  },
+  {
+    "id": "hist_003",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "In welchem Jahr landeten die ersten Menschen auf dem Mond?",
+    "answer": "1969",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Apollo-11-Mission der NASA.",
+      "Neil Armstrong war der Erste."
+    ],
+    "fact": "Neil Armstrong betrat 1969 als Erster den Mond."
+  },
+  {
+    "id": "hist_004",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?",
+    "answer": "1949",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Nach dem Zweiten Weltkrieg.",
+      "Ein Jahr vor dem Koreakrieg."
+    ],
+    "fact": "Die Bundesrepublik Deutschland wurde 1949 gegründet."
+  },
+  {
+    "id": "hist_005",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr wurde das Deutsche Reich gegründet (Bismarck)?",
+    "answer": "1871",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Nach dem Deutsch-Französischen Krieg.",
+      "Versailles, Kaiser Wilhelm I."
+    ],
+    "fact": "Das Deutsche Reich wurde 1871 gegründet."
+  },
+  {
+    "id": "hist_006",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr wurde die Bastille gestürmt (Französische Revolution)?",
+    "answer": "1789",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "14. Juli, französischer Nationalfeiertag.",
+      "Beginn der Revolution."
+    ],
+    "fact": "Die Bastille wurde 1789 gestürmt."
+  },
+  {
+    "id": "hist_007",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Um welches Jahr herum erfand Gutenberg den Buchdruck mit beweglichen Lettern (ca.)?",
+    "answer": "1450",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "In Mainz.",
+      "Mitte des 15. Jahrhunderts."
+    ],
+    "fact": "Gutenberg erfand den Buchdruck um 1450."
+  },
+  {
+    "id": "hist_008",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "In welchem Jahr erreichte Kolumbus Amerika?",
+    "answer": "1492",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Mit drei Schiffen: Niña, Pinta, Santa Maria.",
+      "Ende des 15. Jahrhunderts."
+    ],
+    "fact": "Kolumbus erreichte Amerika 1492."
+  },
+  {
+    "id": "hist_009",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "In welchem Jahr wurde Karl der Große zum Kaiser gekrönt?",
+    "answer": "800",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Weihnachten in Rom.",
+      "Beginn des Mittelalters nach der Antike."
+    ],
+    "fact": "Karl der Große wurde im Jahr 800 zum Kaiser gekrönt."
+  },
+  {
+    "id": "hist_010",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr fiel die Berliner Mauer – in welchem Jahr war die deutsche Wiedervereinigung?",
+    "answer": "1990",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Wiedervereinigung, nicht Mauerfall (1989).",
+      "Ein Jahr nach dem Mauerfall."
+    ],
+    "fact": "Die deutsche Wiedervereinigung war 1990."
+  },
+  {
+    "id": "hist_011",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "In welchem Jahr wurde Leonardo da Vinci geboren?",
+    "answer": "1452",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Renaissance-Genie aus Vinci.",
+      "Vor Kolumbus’ Reise (1492) geboren."
+    ],
+    "fact": "Leonardo da Vinci wurde 1452 geboren."
+  },
+  {
+    "id": "hist_012",
+    "category": "Geschichte",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr wurde der Eiffelturm in Paris eröffnet?",
+    "answer": "1889",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Zur Weltausstellung in Paris.",
+      "Gustav Eiffel war der Erbauer."
+    ],
+    "fact": "Der Eiffelturm wurde 1889 eröffnet."
+  },
+  {
+    "id": "sci_001",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Wie schnell ist Licht im Vakuum ungefähr in Kilometern pro Sekunde?",
+    "answer": "300000",
+    "unit": "km/s",
+    "options": [],
+    "hints": [
+      "Knapp 300.000 Kilometer pro Sekunde.",
+      "Die Sonne zu erreichen dauert 8 Minuten."
+    ],
+    "fact": "Licht ist etwa 300.000 km/s schnell."
+  },
+  {
+    "id": "sci_002",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Chromosomen hat ein Mensch in jeder Körperzelle?",
+    "answer": "46",
+    "unit": "Chromosomen",
+    "options": [],
+    "hints": [
+      "23 Paare.",
+      "Träger der Erbinformation."
+    ],
+    "fact": "Jede menschliche Körperzelle hat 46 Chromosomen."
+  },
+  {
+    "id": "sci_003",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie lange braucht der Mond ungefähr für einen Umlauf um die Erde in Tagen?",
+    "answer": "27",
+    "unit": "Tage",
+    "options": [],
+    "hints": [
+      "Knapp vier Wochen.",
+      "Etwa ein Monat."
+    ],
+    "fact": "Der Mond umkreist die Erde in etwa 27 Tagen."
+  },
+  {
+    "id": "sci_004",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Wie groß ist der Durchmesser des Jupiters ungefähr in Kilometern?",
+    "answer": "140000",
+    "unit": "Kilometer",
+    "options": [],
+    "hints": [
+      "Größter Planet des Sonnensystems.",
+      "Etwa elfmal so breit wie die Erde."
+    ],
+    "fact": "Jupiter hat einen Durchmesser von etwa 140.000 Kilometern."
+  },
+  {
+    "id": "sci_005",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Liter Blut hat ein erwachsener Mensch ungefähr im Körper?",
+    "answer": "5",
+    "unit": "Liter",
+    "options": [],
+    "hints": [
+      "Etwa fünf Liter.",
+      "Das Herz pumpt sie ständig durch."
+    ],
+    "fact": "Ein Erwachsener hat etwa fünf Liter Blut."
+  },
+  {
+    "id": "sci_006",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Wie schnell ist der Schall in Luft ungefähr in Metern pro Sekunde?",
+    "answer": "343",
+    "unit": "m/s",
+    "options": [],
+    "hints": [
+      "Bei 20 Grad Celsius.",
+      "Knapp 340 Meter pro Sekunde."
+    ],
+    "fact": "Die Schallgeschwindigkeit in Luft beträgt etwa 343 m/s."
+  },
+  {
+    "id": "sci_007",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Bei wie viel Grad Celsius siedet Wasser auf Meereshöhe?",
+    "answer": "100",
+    "unit": "°C",
+    "options": [],
+    "hints": [
+      "Bei 100 Grad wird es Dampf.",
+      "In den Bergen siedet es früher."
+    ],
+    "fact": "Wasser siedet auf Meereshöhe bei 100 °C."
+  },
+  {
+    "id": "sci_008",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Welchen Anteil hat Sauerstoff in der Luft ungefähr in Prozent?",
+    "answer": "21",
+    "unit": "Prozent",
+    "options": [],
+    "hints": [
+      "Etwa ein Fünftel der Luft.",
+      "Der Rest ist größtenteils Stickstoff."
+    ],
+    "fact": "Die Luft enthält etwa 21 Prozent Sauerstoff."
+  },
+  {
+    "id": "sci_009",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Tage braucht die Erde ungefähr für einen Umlauf um die Sonne?",
+    "answer": "365",
+    "unit": "Tage",
+    "options": [],
+    "hints": [
+      "Ein Schaltjahr hat einen Tag mehr.",
+      "Ein Jahr hat so viele Tage."
+    ],
+    "fact": "Die Erde umkreist die Sonne in etwa 365 Tagen."
+  },
+  {
+    "id": "sci_010",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Muskeln hat der menschliche Körper ungefähr?",
+    "answer": "600",
+    "unit": "Muskeln",
+    "options": [],
+    "hints": [
+      "Über sechshundert Skelettmuskeln.",
+      "Der stärkste ist der Kiefermuskel."
+    ],
+    "fact": "Der Mensch hat etwa 600 Muskeln."
+  },
+  {
+    "id": "sci_011",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "Wie klein ist der Durchmesser des Merkurs ungefähr in Kilometern?",
+    "answer": "4880",
+    "unit": "Kilometer",
+    "options": [],
+    "hints": [
+      "Kleinster Planet des Sonnensystems.",
+      "Knapp fünftausend Kilometer."
+    ],
+    "fact": "Merkur hat einen Durchmesser von etwa 4.880 Kilometern."
+  },
+  {
+    "id": "sci_012",
+    "category": "Wissenschaft",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Rippenpaare hat ein Mensch ungefähr?",
+    "answer": "12",
+    "unit": "Rippenpaare",
+    "options": [],
+    "hints": [
+      "Schützen Herz und Lunge.",
+      "Zwölf auf jeder Seite."
+    ],
+    "fact": "Der Mensch hat zwölf Rippenpaare."
+  },
+  {
+    "id": "mus_001",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr wurde Ludwig van Beethoven geboren?",
+    "answer": "1770",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "In Bonn geboren.",
+      "Später wurde er taub und komponierte weiter die 9."
+    ],
+    "fact": "Beethoven wurde 1770 in Bonn geboren."
+  },
+  {
+    "id": "mus_002",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Musiker waren die Beatles?",
+    "answer": "4",
+    "unit": "Mitglieder",
+    "options": [],
+    "hints": [
+      "John, Paul, George und Ringo.",
+      "Die Fab Four aus Liverpool."
+    ],
+    "fact": "Die Beatles bestanden aus vier Musikern."
+  },
+  {
+    "id": "mus_003",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr wurde Wolfgang Amadeus Mozart geboren?",
+    "answer": "1756",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "In Salzburg geboren.",
+      "Wunderkind am Klavier."
+    ],
+    "fact": "Mozart wurde 1756 in Salzburg geboren."
+  },
+  {
+    "id": "mus_004",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Saiten hat eine klassische Gitarre?",
+    "answer": "6",
+    "unit": "Saiten",
+    "options": [],
+    "hints": [
+      "E1 bis E6.",
+      "Standard bei der Konzertgitarre."
+    ],
+    "fact": "Eine klassische Gitarre hat sechs Saiten."
+  },
+  {
+    "id": "mus_005",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Tasten hat ein Klavier?",
+    "answer": "88",
+    "unit": "Tasten",
+    "options": [],
+    "hints": [
+      "52 weiße und 36 schwarze.",
+      "Standard seit über 100 Jahren."
+    ],
+    "fact": "Ein Klavier hat 88 Tasten."
+  },
+  {
+    "id": "mus_006",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr erschien Michael Jacksons Album „Thriller“?",
+    "answer": "1982",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Bestverkauftes Album aller Zeiten.",
+      "Moonwalk wurde berühmt."
+    ],
+    "fact": "„Thriller“ erschien 1982."
+  },
+  {
+    "id": "mus_007",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Sinfonien schrieb Beethoven?",
+    "answer": "9",
+    "unit": "Sinfonien",
+    "options": [],
+    "hints": [
+      "Die 9. mit der „Ode an die Freude“ ist die bekannteste.",
+      "Posthum wurde die 10. begonnen."
+    ],
+    "fact": "Beethoven schrieb neun Sinfonien."
+  },
+  {
+    "id": "mus_008",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "In welchem Jahr wurde die Band Queen gegründet?",
+    "answer": "1970",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "In London um Freddie Mercury.",
+      "Vor „Bohemian Rhapsody“ (1975)."
+    ],
+    "fact": "Queen wurde 1970 gegründet."
+  },
+  {
+    "id": "mus_009",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "In welchem Jahr wurde Elvis Presley geboren?",
+    "answer": "1935",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "King of Rock and Roll.",
+      "In Tupelo, Mississippi geboren."
+    ],
+    "fact": "Elvis Presley wurde 1935 geboren."
+  },
+  {
+    "id": "mus_010",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Saiten hat eine Violine?",
+    "answer": "4",
+    "unit": "Saiten",
+    "options": [],
+    "hints": [
+      "G, D, A, E.",
+      "Gestimmt in Quinten."
+    ],
+    "fact": "Eine Violine hat vier Saiten."
+  },
+  {
+    "id": "mus_011",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie alt wurde Wolfgang Amadeus Mozart?",
+    "answer": "35",
+    "unit": "Jahre",
+    "options": [],
+    "hints": [
+      "Geboren 1756, gestorben 1791.",
+      "Starb jung in Wien."
+    ],
+    "fact": "Mozart wurde nur 35 Jahre alt."
+  },
+  {
+    "id": "mus_012",
+    "category": "Musik",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "In welchem Jahr wurde die Band ABBA gegründet?",
+    "answer": "1972",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Agnetha, Björn, Benny, Anni-Frid.",
+      "Aus den Anfangsbuchstaben der Namen."
+    ],
+    "fact": "ABBA wurde 1972 gegründet."
+  },
+  {
+    "id": "food_001",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Kalorien hat ein Big Mac ungefähr?",
+    "answer": "550",
+    "unit": "kcal",
+    "options": [],
+    "hints": [
+      "Etwa fünfeinhalbhundert Kilokalorien.",
+      "Fast ein Drittel des Tagesbedarfs."
+    ],
+    "fact": "Ein Big Mac hat etwa 550 kcal."
+  },
+  {
+    "id": "food_002",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Eier legt eine moderne Legehenne pro Jahr ungefähr?",
+    "answer": "300",
+    "unit": "Eier",
+    "options": [],
+    "hints": [
+      "Fast ein Ei pro Tag.",
+      "Dreihundert Stück im Jahr."
+    ],
+    "fact": "Moderne Legehennen legen etwa 300 Eier pro Jahr."
+  },
+  {
+    "id": "food_003",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "In welchem Jahr wurde Coca-Cola erfunden?",
+    "answer": "1886",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "In Atlanta von John Pemberton.",
+      "Ende des 19. Jahrhunderts."
+    ],
+    "fact": "Coca-Cola wurde 1886 erfunden."
+  },
+  {
+    "id": "food_004",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Gramm Kaffeepulver braucht man ungefähr für eine Tasse Filterkaffee?",
+    "answer": "7",
+    "unit": "Gramm",
+    "options": [],
+    "hints": [
+      "Etwa ein gehäufter Esslöffel.",
+      "Sieben Gramm pro Tasse."
+    ],
+    "fact": "Für eine Tasse Filterkaffee braucht man etwa 7 Gramm Pulver."
+  },
+  {
+    "id": "food_005",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Liter Milch gibt eine durchschnittliche Kuh pro Tag ungefähr?",
+    "answer": "25",
+    "unit": "Liter",
+    "options": [],
+    "hints": [
+      "Etwa fünfundzwanzig Liter täglich.",
+      "Hochleistungskühe noch mehr."
+    ],
+    "fact": "Eine Kuh gibt etwa 25 Liter Milch pro Tag."
+  },
+  {
+    "id": "food_006",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Minuten sollte ein weiches Ei ungefähr kochen, damit das Eigelb flüssig bleibt?",
+    "answer": "5",
+    "unit": "Minuten",
+    "options": [],
+    "hints": [
+      "5 Minuten im kochenden Wasser.",
+      "Harte Eier brauchen etwa 10 Minuten."
+    ],
+    "fact": "Ein weiches Ei braucht etwa fünf Minuten Kochzeit."
+  },
+  {
+    "id": "food_007",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Bei höchstens wie viel Grad Celsius sollte ein Kühlschrank ungefähr eingestellt sein?",
+    "answer": "7",
+    "unit": "°C",
+    "options": [],
+    "hints": [
+      "Maximal sieben Grad.",
+      "Fleisch gehört in die kälteste Zone."
+    ],
+    "fact": "Der Kühlschrank sollte bei höchstens etwa 7 °C stehen."
+  },
+  {
+    "id": "food_008",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Liter Wasser sollte ein Erwachsener ungefähr pro Tag trinken?",
+    "answer": "2",
+    "unit": "Liter",
+    "options": [],
+    "hints": [
+      "Empfohlen werden etwa 1,5 bis 2 Liter.",
+      "Acht Gläser Wasser."
+    ],
+    "fact": "Erwachsene sollten etwa zwei Liter Wasser pro Tag trinken."
+  },
+  {
+    "id": "food_009",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "easy",
+    "question": "Wie viele Eier sind in einem Dutzend?",
+    "answer": "12",
+    "unit": "Eier",
+    "options": [],
+    "hints": [
+      "Ein Dutzend hat zwölf Stück."
+    ],
+    "fact": "Ein Dutzend Eier sind zwölf Stück."
+  },
+  {
+    "id": "food_010",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie schwer ist ein durchschnittliches Hühnerei ungefähr in Gramm?",
+    "answer": "60",
+    "unit": "Gramm",
+    "options": [],
+    "hints": [
+      "Etwa sechzig Gramm.",
+      "Größe M nach Sortierung."
+    ],
+    "fact": "Ein durchschnittliches Hühnerei wiegt etwa 60 Gramm."
+  },
+  {
+    "id": "food_011",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "hard",
+    "question": "In welchem Jahr wurde Nutella eingeführt?",
+    "answer": "1964",
+    "unit": "Jahr",
+    "options": [],
+    "hints": [
+      "Von Ferrero in Italien.",
+      "In den 1960er Jahren."
+    ],
+    "fact": "Nutella wurde 1964 eingeführt."
+  },
+  {
+    "id": "food_012",
+    "category": "Essen & Trinken",
+    "type": "estimate",
+    "difficulty": "medium",
+    "question": "Wie viele Monate muss Parmesan mindestens reifen?",
+    "answer": "24",
+    "unit": "Monate",
+    "options": [],
+    "hints": [
+      "Mindestens zwei Jahre.",
+      "Echter Parmigiano-Reggiano."
+    ],
+    "fact": "Parmesan muss mindestens 24 Monate reifen."
   }
 ]

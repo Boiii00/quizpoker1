@@ -169,6 +169,12 @@ function collectConfig() {
   if ($('cat-allgemein').checked) categories.push('Allgemeinwissen');
   if ($('cat-filme').checked) categories.push('Filme & Serien');
   if ($('cat-games').checked) categories.push('PC-Games');
+  if ($('cat-sport')?.checked) categories.push('Sport');
+  if ($('cat-geografie')?.checked) categories.push('Geografie');
+  if ($('cat-geschichte')?.checked) categories.push('Geschichte');
+  if ($('cat-wissenschaft')?.checked) categories.push('Wissenschaft');
+  if ($('cat-musik')?.checked) categories.push('Musik');
+  if ($('cat-essen')?.checked) categories.push('Essen & Trinken');
 
   return {
     startStack: parseInt($('cfg-stack').value),
@@ -916,7 +922,30 @@ function setOnlineLobbyUI(on) {
   $('app').classList.toggle('online-lobby', on);
   $('lobby-entry').classList.toggle('hidden', on);
   $('lobby-room').classList.toggle('hidden', !on);
+  // Gäste sehen die Einstellungen nur lesend, der Host stellt sie in der Pre-Lobby ein
+  const guestView = on && netMode === 'guest';
+  document.querySelectorAll('#screen-setup .setup-grid input, #screen-setup .setup-grid select').forEach(el => { el.disabled = guestView; });
   if (on) updateLobbyUI();
+}
+
+function applyConfigToUI(cfg) {
+  if (!cfg) return;
+  const setVal = (id, v) => { const el = $(id); if (el && v !== undefined && v !== null) el.value = String(v); };
+  setVal('cfg-stack', cfg.startStack);
+  if (cfg.sb !== undefined && cfg.bb !== undefined) setVal('cfg-blinds', cfg.sb + '/' + cfg.bb);
+  setVal('cfg-blindlevels', cfg.blindLevels == null ? 'none' : cfg.blindLevels);
+  const rb = $('cfg-rebuy');
+  if (rb) rb.checked = !!cfg.rebuy;
+  const catMap = {
+    'Allgemeinwissen': 'cat-allgemein', 'Filme & Serien': 'cat-filme', 'PC-Games': 'cat-games',
+    'Sport': 'cat-sport', 'Geografie': 'cat-geografie', 'Geschichte': 'cat-geschichte',
+    'Wissenschaft': 'cat-wissenschaft', 'Musik': 'cat-musik', 'Essen & Trinken': 'cat-essen'
+  };
+  Object.entries(catMap).forEach(([name, id]) => {
+    const el = $(id);
+    if (el) el.checked = (cfg.categories || []).includes(name);
+  });
+  try { engine.setConfig(cfg); } catch (e) { /* ignorieren */ }
 }
 
 function genRoomCode() {
@@ -1058,7 +1087,7 @@ function handleNetMessage(data, conn) {
       engine.addPlayer({ name, color: COLORS[idx % COLORS.length], avatar: AVATARS[idx % AVATARS.length] });
       const p = engine.players[engine.players.length - 1];
       conn.playerId = p.id;
-      net.sendTo(conn, { type: 'welcome', playerId: p.id, players: lobbyList() });
+      net.sendTo(conn, { type: 'welcome', playerId: p.id, players: lobbyList(), config: collectConfig() });
       broadcastLobby();
       updateLobbyUI();
       lobbyMsg(engine.players.length + ' Spieler in der Lobby.');
@@ -1087,8 +1116,11 @@ function handleNetMessage(data, conn) {
     if (data.type === 'welcome') {
       netMyId = data.playerId;
       lobbyPlayers = data.players || [];
+      applyConfigToUI(data.config);
       updateLobbyUI();
-      lobbyMsg('Du bist dabei als ' + myLobbyName + ' – warte, bis der Host startet.');
+      lobbyMsg('Du bist dabei als ' + myLobbyName + ' – Einstellungen vom Host übernommen, warte auf Start.');
+    } else if (data.type === 'config') {
+      applyConfigToUI(data.config);
     } else if (data.type === 'lobby') {
       lobbyPlayers = data.players || [];
       updateLobbyUI();
@@ -1180,6 +1212,13 @@ $('btn-host-start').onclick = async () => {
   renderGame();
   broadcastState({ toScreen: 'game' });
 };
+
+// Host: Änderungen in der Pre-Lobby sofort an alle Gäste senden
+document.querySelectorAll('#screen-setup .setup-grid select, #screen-setup .setup-grid input').forEach(el => {
+  el.addEventListener('change', () => {
+    if (netMode === 'host') net.broadcast({ type: 'config', config: collectConfig() });
+  });
+});
 
 // Nachrichten + Verbindungs-Events verdrahten
 net.onMessage = (data, conn) => handleNetMessage(data, conn);

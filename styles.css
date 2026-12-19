@@ -846,8 +846,13 @@ body::after {
 }
 @media (min-width: 768px) { .online-card { max-width: 920px; } }
 @media (min-width: 1024px) { .online-card { max-width: 1200px; } }
-#app.online-lobby .setup-grid, #app.online-lobby .setup-footer { display: none !important; }
-#app.online-lobby .online-card { margin: auto; }
+#app.online-lobby .setup-footer { display: none !important; }
+#app.online-lobby .setup-grid .setup-card:first-child { display: none; }
+#app.online-lobby .online-card { margin: 0 auto 0.8rem; }
+@media (min-width: 768px) {
+  #app.online-lobby .setup-grid { grid-template-columns: 1fr 1fr; }
+  #app.online-lobby .setup-grid .setup-card:last-child { grid-column: auto; }
+}
 .lobby-input {
   background: rgba(10,10,10,0.6); border: 1px solid var(--border-dim); color: var(--text);
   padding: 0.55rem 0.8rem; border-radius: 8px; flex: 1; min-width: 0;
