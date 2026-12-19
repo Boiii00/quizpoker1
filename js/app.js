@@ -37,6 +37,9 @@ function showScreen(name) {
     s.classList.toggle('active', isTarget);
     s.classList.toggle('hidden', !isTarget);
   });
+  // Scheinwerfer nur über dem Spieltisch
+  const spot = $('spotlight');
+  if (spot) spot.classList.toggle('active', name === 'game');
 }
 
 /* ---------- Wake Lock ---------- */
