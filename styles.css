@@ -1145,8 +1145,8 @@ body::after {
 @media (max-width: 600px) and (max-height: 700px) {
   .online-card > h3 { display: none; }
   #screen-setup .setup-actions { flex-direction: row !important; }
-  #screen-setup .player-avatar { width: 34px; height: 34px; font-size: 1.15rem; }
-  #screen-setup .player-item { min-height: 40px; padding: 0.3rem 0.45rem; }
+  #screen-setup .player-avatar { width: 28px; height: 28px; font-size: 0.95rem; }
+  #screen-setup .player-item { min-height: 32px; padding: 0.2rem 0.4rem; }
   #screen-setup .setup-grid { gap: 0.4rem; }
   #screen-game .seat-avatar { width: 40px; }
   #screen-game .question-text { font-size: 1.15rem; }
@@ -1154,6 +1154,15 @@ body::after {
   .online-card { padding: 0.55rem 0.7rem; }
   #screen-setup .setup-card:last-child h3:last-of-type { display: none; }
   #screen-setup .player-list { min-height: 151px; }
+  #lobby-entry .lobby-actions .btn { padding: 0.35rem 0.3rem; font-size: 0.75rem; }
+  #screen-setup .player-item { min-height: 30px; }
+  #screen-setup .player-avatar { width: 26px; height: 26px; }
+  #screen-setup .setup-card:last-child .row.check { padding: 0.18rem 0.5rem; margin-bottom: 0.2rem; font-size: 0.68rem; }
+  .screen { padding-top: 0.5rem; }
+  #lobby-entry .row { flex: 1 1 38%; min-width: 0; }
+  #lobby-entry .row input { min-width: 0; }
+  #lobby-entry div:nth-of-type(1) { flex: 1.2 1 50%; }
+  #lobby-entry div:nth-of-type(2) { flex: 1 1 100%; }
   #screen-setup .btn-start { padding: 0.5rem 1rem; font-size: 0.92rem; }
   .setup-header .logo { font-size: 1.3rem; }
   #screen-setup .setup-stats { display: none; }
@@ -1687,10 +1696,181 @@ body::after {
   #screen-setup .stat-icon { width: 25px; height: 25px; font-size: 0.75rem; }
   #screen-setup .stat-label { font-size: 0.52rem; letter-spacing: 0.8px; }
   #screen-setup .stat-value { font-size: 0.88rem; }
+  #screen-setup .setup-grid .setup-card:last-child { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+  #screen-setup .setup-grid .setup-card:last-child > h3 { flex: 0 0 100%; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check {
+    flex: 0 0 auto; white-space: nowrap;
+    font-size: 0.76rem; line-height: 1.2; padding: 0.32rem 0.6rem;
+  }
 }
 @media (max-width: 600px) and (max-height: 700px) {
   #screen-setup .setup-stats { display: none; }
   #lobby-entry .lobby-actions .btn { padding: 0.4rem 0.3rem; font-size: 0.75rem; }
   #screen-setup .setup-card:last-child .row.check { margin-bottom: 0.15rem; font-size: 0.72rem; }
   #screen-setup .setup-card:last-child .row.check input { width: 18px; height: 18px; }
+}
+
+/* ============================================================
+   Hauptseite Premium-Redesign: ruhiger Smaragd-Filz,
+   gedämpftes Casino-Gold, Schiefer-Panels, Cinzel/Inter.
+   ============================================================ */
+body { font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+#screen-setup {
+  position: relative; isolation: isolate;
+  background-color: #07140F;
+  background-image:
+    radial-gradient(ellipse 90% 62% at 50% 0%, #0B1F18 0%, #07140F 72%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.42) 100%);
+}
+/* Feine Filz-/Noise-Textur (~3% Deckkraft) */
+#screen-setup::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+/* Keine schwebenden Chips mehr im Kopfbereich */
+#screen-setup .setup-header::before, #screen-setup .setup-header::after { display: none; }
+
+/* Logo: Cinzel + gespreiztes Sans-PARTY */
+#screen-setup .logo {
+  font-family: 'Cinzel', 'Playfair Display', serif;
+  letter-spacing: 0.03em;
+}
+#screen-setup .logo .suffix {
+  font-family: 'Inter', sans-serif; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.42em; font-size: 0.36em;
+  color: var(--gold); margin-left: 0.6em;
+}
+#screen-setup .setup-header .subtitle { letter-spacing: 1.6px; font-weight: 600; }
+
+/* Info-Leiste dezent wie im Spiel */
+#screen-setup .setup-stats {
+  background: linear-gradient(180deg, rgba(18,21,23,0.92), rgba(10,13,15,0.94));
+  border: 1px solid rgba(212,175,55,0.22);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 10px 26px rgba(0,0,0,0.35);
+}
+#screen-setup .setup-stat + .setup-stat { border-left: 1px solid rgba(212,175,55,0.18); }
+#screen-setup .stat-icon {
+  border-color: rgba(212,175,55,0.4);
+  background: radial-gradient(circle at 38% 32%, rgba(212,175,55,0.18), rgba(0,0,0,0.4));
+  color: var(--gold);
+}
+
+/* Panels: Schiefer-Anthrazit, Hairline-Gold, keine Eck-Symbole */
+#screen-setup .setup-card {
+  background: rgba(18,21,23,0.90);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212,175,55,0.22);
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+#screen-setup .setup-card::before, #screen-setup .setup-card::after { display: none; }
+#screen-setup .setup-card h3 {
+  font-family: 'Cinzel', 'Playfair Display', serif;
+  color: var(--gold); letter-spacing: 2.2px; padding-left: 0;
+}
+#screen-setup .setup-card:hover { border-color: rgba(212,175,55,0.38); }
+
+/* Gedämpftes Casino-Gold für alle Primär-Buttons */
+.btn-primary, .btn-start {
+  background: linear-gradient(180deg, #D4AF37 0%, #B5922E 100%);
+  color: #111315;
+  border: 1px solid rgba(120, 92, 20, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(90,65,10,0.35), 0 10px 26px rgba(0,0,0,0.35);
+  text-shadow: none;
+}
+.btn-primary::after, .btn-start::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); }
+.btn-primary:hover, .btn-start:hover { filter: brightness(1.05); }
+.btn-ghost { border-color: rgba(212,175,55,0.28); }
+
+/* Online-Lobby: dunkles Weinrot, fein abgetrennt */
+#screen-setup .online-card {
+  background-image: linear-gradient(165deg, rgba(42,18,21,0.94), rgba(24,10,13,0.96));
+  background-color: #2A1215;
+  border: 1px solid rgba(212,175,55,0.28);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+@media (min-width: 768px) {
+  #lobby-entry .lobby-join { border-left: 1px solid rgba(212,175,55,0.22); padding-left: 1rem; }
+}
+
+/* Checkbox-Zeilen: Häkchen direkt neben dem Text (kein Space-Between mehr) */
+.row.check { justify-content: flex-start; }
+.row.check input { accent-color: #C9A227; }
+
+/* Kategorien als anklickbare Pills im 2-Spalten-Raster */
+#screen-setup .setup-grid .setup-card:last-child .row.check {
+  border: 1px solid rgba(212,175,55,0.20);
+  background: rgba(255,255,255,0.025);
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  transition: background 180ms ease, border-color 180ms ease;
+  cursor: pointer;
+}
+#screen-setup .setup-grid .setup-card:last-child .row.check:hover { border-color: rgba(212,175,55,0.45); }
+#screen-setup .setup-grid .setup-card:last-child .row.check:has(input:checked) {
+  background: rgba(212,175,55,0.13);
+  border-color: rgba(212,175,55,0.5);
+}
+#screen-setup .setup-grid .setup-card:last-child .row.check input { margin: 0 0.45rem 0 0; width: 17px; height: 17px; flex-shrink: 0; }
+
+/* Spieler-Karten: Initialen-Badges, dezentes Edit-Icon, Host-Pille */
+#screen-setup .player-item { background: rgba(4,10,8,0.5); border-color: rgba(212,175,55,0.16); }
+#screen-setup .player-item.selected { border-color: rgba(212,175,55,0.55); background: rgba(212,175,55,0.08); }
+#screen-setup .player-avatar {
+  font-family: 'Inter', sans-serif; font-weight: 800; font-size: 0.92rem;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.22), inset 0 -3px 7px rgba(0,0,0,0.25), 0 3px 9px rgba(0,0,0,0.4);
+}
+#screen-setup .player-edit { opacity: 0; transition: opacity 180ms ease; }
+#screen-setup .player-item:hover .player-edit { opacity: 0.85; }
+@media (hover: none) { #screen-setup .player-edit { opacity: 0.65; } }
+#screen-setup .host-badge {
+  display: inline-block; padding: 0 6px; border-radius: 999px;
+  border: 1px solid rgba(212,175,55,0.5); color: var(--gold);
+  font-size: 0.58rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+/* Proportionen: Spalten nur so hoch wie nötig, Grid auf 1180px begrenzt */
+#screen-setup .setup-grid { align-items: start; }
+@media (min-width: 1024px) {
+  #screen-setup .setup-grid { max-width: 1180px; }
+  #screen-setup .setup-footer { max-width: 1180px; }
+}
+
+/* Start-Button: zentriert, angenehme Höhe, kein Vollbreite-Balken */
+#screen-setup .setup-footer { display: flex; justify-content: center; }
+#screen-setup .btn-start {
+  width: auto; min-width: min(430px, 92vw); height: 56px;
+  padding: 0 2.4rem; border-radius: 16px;
+  font-size: 1.08rem; letter-spacing: 2.5px;
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+#screen-setup .btn-start:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+/* Handy kurze Höhe: Lobby-Eingabe 2-zeilig + Spielerzeilen kompakt (alles im Bild) */
+@media (max-width: 600px) {
+  #lobby-entry .row { flex: 1 1 38%; min-width: 0; }
+  #lobby-entry .row input { min-width: 0; }
+  #lobby-entry .lobby-actions.lobby-create { flex: 1.2 1 50%; }
+  #lobby-entry .lobby-actions.lobby-join { flex: 1 1 100%; }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  #screen-setup .player-item { min-height: 28px; padding: 0.15rem 0.35rem; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.1rem 0.45rem; font-size: 0.64rem; margin-bottom: 0.15rem; line-height: 1.15; }
+  #screen-setup .setup-header .logo { font-size: 1.15rem; }
+  #screen-setup .online-card { padding: 0.5rem 0.65rem; margin-bottom: 0.5rem; }
+  #lobby-entry { gap: 0.3rem; }
+  #lobby-entry .lobby-actions { margin-bottom: 0; }
+  #screen-setup .setup-card h3 { margin-bottom: 0.25rem; }
+  #screen-setup .setup-grid { gap: 0.3rem; }
+  #screen-setup .setup-card:nth-child(2) .row.check > span { white-space: normal; overflow: visible; }
+}
+
+/* Schmale Handys: Info-Leiste aus (Infos stehen in den Karten selbst) */
+@media (max-width: 600px) {
+  #screen-setup .setup-stats { display: none; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.22rem 0.55rem; font-size: 0.72rem; }
 }

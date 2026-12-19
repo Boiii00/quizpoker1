@@ -109,12 +109,13 @@ function renderSetup() {
   list.innerHTML = '';
   engine.players.forEach((p, i) => {
     const div = document.createElement('div');
+    const initials = (p.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('') || '?').toUpperCase();
     div.className = 'player-item' + (i === 0 ? ' selected' : '') + (i === lastAddedIndex ? ' just-added' : '');
     div.innerHTML = `
-      <div class="player-avatar" style="background:${p.color};color:#000">${p.avatar}</div>
+      <div class="player-avatar" style="background:${p.color};color:#111315">${escapeHtml(initials)}</div>
       <div class="player-info">
         <div class="player-name">${escapeHtml(p.name)}</div>
-        <div class="player-meta">Platz ${i + 1}</div>
+        <div class="player-meta">Platz ${i + 1}${netMode === 'host' && i === 0 ? ' · <span class="host-badge">Host</span>' : ''}</div>
       </div>
       <span class="player-edit" title="Name ändern">✏️</span>
     `;
