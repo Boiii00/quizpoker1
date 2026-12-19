@@ -94,14 +94,6 @@ document.addEventListener('fullscreenchange', () => {
 
 if ($('btn-fullscreen')) $('btn-fullscreen').onclick = toggleFullscreen;
 
-/* ---------- Beforeunload ---------- */
-window.addEventListener('beforeunload', (e) => {
-  if (engine && engine.phase !== 'IDLE') {
-    e.preventDefault();
-    e.returnValue = '';
-  }
-});
-
 /* ---------- Setup ---------- */
 let lastAddedIndex = -1;
 function renderSetup() {
@@ -893,22 +885,7 @@ function saveState() {
   storage.saveState(st);
 }
 
-function loadSavedGame() {
-  const st = storage.loadState();
-  if (!st) return false;
-  try {
-    engine = new QuizPokerEngine();
-    engine.loadState(st);
-    usedIds = new Set(st.usedQuestionIds || []);
-    settings = storage.loadSettings();
-    audio.mute(settings.muted);
-    $('btn-mute').textContent = settings.muted ? '🔇' : '🔊';
-    return true;
-  } catch (e) {
-    console.warn('Gespeicherter State konnte nicht geladen werden', e);
-    return false;
-  }
-}
+// Kein Auto-Restore mehr: Reload/Einladungslink startet immer frisch im Setup.
 
 /* ============================================================
    Online-Lobby (PeerJS/WebRTC) – Host führt, Gäste empfangen
@@ -1229,37 +1206,26 @@ window.addEventListener('DOMContentLoaded', async () => {
     lobbyMsg('Lobby-Code übernommen – Namen eingeben und auf „Beitreten" tippen.');
   }
 
-  // Engine zuerst synchron initialisieren (Buttons sind schon klickbar,
+  // Immer frisch starten (kein Laden der vorherigen Runde bei Reload/Link)
+  storage.clearState();
+  usedIds = storage.loadUsedIds();
+  settings = storage.loadSettings();
+  audio.mute(settings.muted);
+  $('btn-mute').textContent = settings.muted ? '🔇' : '🔊';
+
+  // Engine synchron initialisieren (Buttons sind schon klickbar,
   // bevor der Fragen-Fetch fertig ist – sonst "engine is null" beim Start)
-  const restored = loadSavedGame();
-  if (!restored) {
-    engine = new QuizPokerEngine();
-    for (let i = 0; i < 4; i++) {
-      engine.addPlayer({
-        name: 'Spieler ' + (i + 1),
-        color: COLORS[i],
-        avatar: AVATARS[i]
-      });
-    }
-    logDebug('Neues Spiel gestartet', 'Spieleranzahl:', engine.players.length, 'Phase:', engine.phase);
-    showScreen('setup');
-    renderSetup();
-  } else if (engine.phase && engine.phase !== 'IDLE') {
-    // Laufendes Spiel nach Reload fortsetzen
-    logDebug('Laufendes Spiel fortgesetzt', 'Phase:', engine.phase);
-    showScreen('game');
-    await requestWakeLock();
-    renderGame();
-  } else {
-    // Kein laufendes Spiel → Setup anzeigen (neues Spiel oder weiter früher gespeicherter Stand)
-    showScreen('setup');
-    renderSetup();
-    // Hinweis im Footer, falls viele Spieler schon da sind
-    if (engine.players.length >= 2) {
-      $('game-message').textContent = 'Willkommen! Drücke "Spiel starten", um zu beginnen.';
-    }
-    logDebug('Setup angezeigt', 'Spieleranzahl:', engine.players.length);
+  engine = new QuizPokerEngine();
+  for (let i = 0; i < 4; i++) {
+    engine.addPlayer({
+      name: 'Spieler ' + (i + 1),
+      color: COLORS[i],
+      avatar: AVATARS[i]
+    });
   }
+  logDebug('Frisch gestartet', 'Spieleranzahl:', engine.players.length, 'Phase:', engine.phase);
+  showScreen('setup');
+  renderSetup();
 
   // Fragen erst jetzt laden – Setup/Engine existieren bereits
   try {
