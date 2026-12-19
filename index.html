@@ -29,6 +29,41 @@
         <p class="subtitle">Deal or No Deal &bull; Pass-and-Play &bull; 2–8 Spieler &bull; Ein Gerät</p>
       </header>
 
+      <!-- ========== ONLINE-LOBBY ========== -->
+      <div class="setup-card online-card">
+        <h3>Online-Lobby</h3>
+        <div id="lobby-entry">
+          <label class="row">
+            <span>Dein Name</span>
+            <input type="text" id="lobby-name" class="lobby-input" maxlength="12" placeholder="Name" autocomplete="off">
+          </label>
+          <div class="lobby-actions">
+            <button id="btn-create-lobby" class="btn btn-primary">Lobby erstellen (Host)</button>
+          </div>
+          <div class="lobby-actions">
+            <input type="text" id="lobby-code" class="lobby-input lobby-code-input" maxlength="6" placeholder="CODE" autocomplete="off">
+            <button id="btn-join-lobby" class="btn btn-ghost">Beitreten</button>
+          </div>
+          <p class="hint">Host erstellt eine Lobby und schickt den Einladungslink. Gäste öffnen den Link, geben ihren Namen ein und spielen auf ihrem eigenen Gerät mit.</p>
+        </div>
+        <div id="lobby-room" class="hidden">
+          <p class="lobby-code-line">Lobby-Code: <strong id="lobby-code-display">–</strong></p>
+          <label class="row">
+            <span>Einladungslink</span>
+            <input type="text" id="lobby-link" class="lobby-input" readonly>
+          </label>
+          <div class="lobby-actions">
+            <button id="btn-copy-link" class="btn btn-ghost">Link kopieren</button>
+          </div>
+          <div id="lobby-players" class="lobby-players"></div>
+          <p id="lobby-status" class="hint"></p>
+          <div class="lobby-actions column">
+            <button id="btn-host-start" class="btn btn-primary hidden">Spiel starten</button>
+            <button id="btn-leave-lobby" class="btn btn-ghost">Lobby verlassen</button>
+          </div>
+        </div>
+      </div>
+
       <div class="setup-grid">
         <!-- Spielerliste -->
         <div class="setup-card">
@@ -85,41 +120,6 @@
           <label class="row check"><input type="checkbox" id="cat-games" checked> PC-Games</label>
           <h3 style="margin-top:1rem">Spielmodus</h3>
           <p class="hint">Nur Schätzfragen: Zu Rundenbeginn trägt jeder seine Antwort ein (danach gesperrt). Wer am nächsten dran ist, gewinnt den Pot.</p>
-        </div>
-      </div>
-
-      <!-- ========== ONLINE-LOBBY ========== -->
-      <div class="setup-card online-card">
-        <h3>Online-Lobby</h3>
-        <div id="lobby-entry">
-          <label class="row">
-            <span>Dein Name</span>
-            <input type="text" id="lobby-name" class="lobby-input" maxlength="12" placeholder="Name" autocomplete="off">
-          </label>
-          <div class="lobby-actions">
-            <button id="btn-create-lobby" class="btn btn-primary">Lobby erstellen (Host)</button>
-          </div>
-          <div class="lobby-actions">
-            <input type="text" id="lobby-code" class="lobby-input lobby-code-input" maxlength="6" placeholder="CODE" autocomplete="off">
-            <button id="btn-join-lobby" class="btn btn-ghost">Beitreten</button>
-          </div>
-          <p class="hint">Host erstellt eine Lobby und schickt den Einladungslink. Gäste öffnen den Link, geben ihren Namen ein und spielen auf ihrem eigenen Gerät mit.</p>
-        </div>
-        <div id="lobby-room" class="hidden">
-          <p class="lobby-code-line">Lobby-Code: <strong id="lobby-code-display">–</strong></p>
-          <label class="row">
-            <span>Einladungslink</span>
-            <input type="text" id="lobby-link" class="lobby-input" readonly>
-          </label>
-          <div class="lobby-actions">
-            <button id="btn-copy-link" class="btn btn-ghost">Link kopieren</button>
-          </div>
-          <div id="lobby-players" class="lobby-players"></div>
-          <p id="lobby-status" class="hint"></p>
-          <div class="lobby-actions column">
-            <button id="btn-host-start" class="btn btn-primary hidden">Spiel starten</button>
-            <button id="btn-leave-lobby" class="btn btn-ghost">Lobby verlassen</button>
-          </div>
         </div>
       </div>
 

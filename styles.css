@@ -68,7 +68,7 @@ body::before {
   opacity: 1;
 }
 
-.screen { display: none; width: 100%; height: 100vh; height: 100dvh; padding: 1.2rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overflow-x: hidden; }
+.screen { display: none; width: 100%; height: 100vh; height: 100dvh; padding: 1.2rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: thin; }
 #app { width: 100%; height: 100vh; height: 100dvh; }
 .hidden { display: none !important; }
 .screen.active { display: block !important; }
@@ -826,7 +826,15 @@ body::after {
 .leaderboard-item:first-child .leaderboard-rank { color: var(--gold); }
 
 /* ---------- Online-Lobby ---------- */
-.online-card { width: 100%; max-width: 620px; margin: 1rem auto 0; }
+.online-card { width: 100%; max-width: 620px; margin: 0 auto 1rem; flex: 0 0 auto; }
+#app.online-lobby .setup-header { margin-bottom: 0.6rem; }
+#app.online-lobby .setup-header .subtitle { display: none; }
+#app.online-lobby .logo { font-size: clamp(1.5rem, 6vw, 2.2rem); }
+@media (max-width: 480px) {
+  .online-card { padding: 1.05rem 0.95rem; margin-bottom: 0.8rem; }
+  .lobby-actions .btn { padding: 0.65rem 0.5rem; }
+  .lobby-players { margin: 0.5rem 0; }
+}
 @media (min-width: 768px) { .online-card { max-width: 920px; } }
 @media (min-width: 1024px) { .online-card { max-width: 1200px; } }
 #app.online-lobby .setup-grid, #app.online-lobby .setup-footer { display: none !important; }
