@@ -241,6 +241,7 @@ $('btn-start-game').onclick = async () => {
   engine.message = 'Vor dem Flop';
   engine.startNewGame();
   engine.setQuestion(pickQuestion());
+  engine.answerDeadline = Date.now() + 90000;
 
   logDebug('Spiel wurde gestartet', 'Phase nach Start:', engine.phase);
   await requestWakeLock();
@@ -884,6 +885,7 @@ function finishRound() {
 
   engine.nextRound();
   engine.setQuestion(pickQuestion());
+  engine.answerDeadline = Date.now() + 90000;
   renderGame();
   if (netMode === 'host') broadcastState({ toScreen: 'game' });
 }
@@ -916,6 +918,7 @@ $('btn-new-game').onclick = () => {
   if (engine && engine.players.length >= 2) {
     engine.startNewGame();
     engine.setQuestion(pickQuestion());
+  engine.answerDeadline = Date.now() + 90000;
     showScreen('game');
     renderGame();
     if (netMode === 'host') broadcastState({ toScreen: 'game' });
@@ -1169,6 +1172,7 @@ function hostNewGame() {
   if (netMode !== 'host') return;
   engine.startNewGame();
   engine.setQuestion(pickQuestion());
+  engine.answerDeadline = Date.now() + 90000;
   showScreen('game');
   renderGame();
   broadcastState({ toScreen: 'game' });
@@ -1347,6 +1351,7 @@ $('btn-host-start').onclick = async () => {
   engine.message = 'Vor dem Flop';
   engine.startNewGame();
   engine.setQuestion(pickQuestion());
+  engine.answerDeadline = Date.now() + 90000;
   saveState();
   showScreen('game');
   renderGame();
@@ -1375,6 +1380,35 @@ function updateAwayCountdown() {
     : '⏳ Zeit um – das Spiel läuft weiter…';
 }
 setInterval(updateAwayCountdown, 500);
+
+/* ---------- Antwort-Timer (90 Sekunden pro Runde) ---------- */
+function expireAnswersLocal() {
+  if (!engine || engine.answersLocked) return;
+  engine.expireUnanswered();
+  $('input-panel')?.classList.remove('active');
+  $('privacy-gate')?.classList.remove('active');
+  saveState();
+  if (netMode === 'host') broadcastState();
+  renderGame();
+}
+
+function updateAnswerTimer() {
+  const bar = $('answer-timer');
+  if (!bar || !engine) return;
+  const show = !!engine.question && !engine.answersLocked && !!engine.answerDeadline
+    && ['PRE_FLOP', 'FLOP', 'TURN', 'RIVER'].includes(engine.phase);
+  bar.classList.toggle('hidden', !show);
+  if (!show) return;
+  const remain = Math.max(0, engine.answerDeadline - Date.now());
+  const mm = Math.floor(remain / 60000);
+  const ss = Math.floor((remain % 60000) / 1000);
+  $('answer-timer-time').textContent = mm + ':' + String(ss).padStart(2, '0');
+  const fill = $('answer-timer-fill');
+  if (fill) fill.style.width = Math.round((remain / 90000) * 100) + '%';
+  bar.classList.toggle('urgent', remain <= 15000 && remain > 0);
+  if (remain <= 0 && netMode !== 'guest') expireAnswersLocal();
+}
+setInterval(updateAnswerTimer, 250);
 
 function guestReconnect(ses, attemptsLeft = 6) {
   netMode = 'guest';

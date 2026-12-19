@@ -246,6 +246,16 @@
       <div id="game-message" class="game-message"></div>
     </section>
 
+    <!-- Antwort-Timer (90s, Pill-Leiste wie Vorlage, liegt über den Eingabe-Modals) -->
+    <div id="answer-timer" class="answer-timer hidden" aria-live="polite">
+      <span class="timer-chip timer-chip-left">♠</span>
+      <div class="timer-main">
+        <div id="answer-timer-time" class="timer-time">1:30</div>
+        <div class="timer-track"><span id="answer-timer-fill"></span></div>
+      </div>
+      <span class="timer-chip timer-chip-right">♠</span>
+    </div>
+
     <!-- ========== PRIVACY GATE ========== -->
     <div id="privacy-gate" class="modal hidden">
       <div class="modal-backdrop" id="privacy-backdrop"></div>

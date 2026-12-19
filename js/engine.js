@@ -74,6 +74,7 @@ class QuizPokerEngine {
     this.message = '';
     this.allInAutoReveal = false;
     this.answersLocked = false; // true, sobald alle ihre Antwort eingetragen haben
+    this.answerDeadline = null; // Epoch-ms: bis wann geantwortet werden muss (90s)
   }
 
   /* ---------- Config ---------- */
@@ -178,6 +179,7 @@ class QuizPokerEngine {
     this.currentPlayerIndex = -1;
     this.allInAutoReveal = false;
     this.answersLocked = false;
+    this.answerDeadline = null;
 
     this._assignButtons();
     this._postBlinds();
@@ -485,6 +487,15 @@ class QuizPokerEngine {
     this.answersLocked = true;
   }
 
+  // Frist abgelaufen: alle ohne Antwort sitzen diese Runde aus (Fold)
+  expireUnanswered() {
+    const pending = this.pendingAnswerPlayers();
+    for (const p of pending) p.status = 'FOLDED';
+    this.lockAnswers();
+    if (this._nonFolded().length <= 1) this._endByFold();
+    return pending.map(p => p.id);
+  }
+
   pendingAnswerPlayers() {
     return this.players.filter(p => (p.status === 'ACTIVE' || p.status === 'ALL_IN') && this.showdownInputs[p.id] === undefined);
   }
@@ -631,6 +642,7 @@ class QuizPokerEngine {
       message: this.message,
       allInAutoReveal: this.allInAutoReveal,
       answersLocked: this.answersLocked,
+      answerDeadline: this.answerDeadline,
       config: this.config
     };
   }
@@ -654,6 +666,7 @@ class QuizPokerEngine {
     this.message = state.message || '';
     this.allInAutoReveal = !!state.allInAutoReveal;
     this.answersLocked = !!state.answersLocked;
+    this.answerDeadline = state.answerDeadline ?? null;
     if (state.config) this.setConfig(state.config);
 
     if (Array.isArray(state.players)) {
