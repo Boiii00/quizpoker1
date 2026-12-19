@@ -67,7 +67,7 @@
       <div class="setup-grid">
         <!-- Spielerliste -->
         <div class="setup-card">
-          <h3>Spieler</h3>
+          <h3>Spieler <span id="player-count" class="player-count">4/8</span></h3>
           <div id="player-list" class="player-list"></div>
           <div class="setup-actions">
             <button id="btn-add-player" class="btn btn-primary">+ Spieler hinzufügen</button>
@@ -82,10 +82,10 @@
           <label class="row">
             <span>Start-Stack</span>
             <select id="cfg-stack">
-              <option value="500">500 Chips</option>
-              <option value="1000" selected>1.000 Chips</option>
-              <option value="2500">2.500 Chips</option>
-              <option value="5000">5.000 Chips</option>
+              <option value="500">500</option>
+              <option value="1000" selected>1.000</option>
+              <option value="2500">2.500</option>
+              <option value="5000">5.000</option>
             </select>
           </label>
           <label class="row">
@@ -98,12 +98,12 @@
             </select>
           </label>
           <label class="row">
-            <span>Blind-Auto-Verdopplung</span>
+            <span>Blind-Auto</span>
             <select id="cfg-blindlevels">
-              <option value="none">Aus (manuell)</option>
-              <option value="5">Alle 5 Runden</option>
-              <option value="8">Alle 8 Runden</option>
-              <option value="10">Alle 10 Runden</option>
+              <option value="none">Aus</option>
+              <option value="5">Alle 5</option>
+              <option value="8">Alle 8</option>
+              <option value="10">Alle 10</option>
             </select>
           </label>
           <label class="row check">

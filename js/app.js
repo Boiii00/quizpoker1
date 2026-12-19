@@ -103,23 +103,32 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 /* ---------- Setup ---------- */
+let lastAddedIndex = -1;
 function renderSetup() {
   if (!engine) return;
   const list = $('player-list');
   list.innerHTML = '';
   engine.players.forEach((p, i) => {
     const div = document.createElement('div');
-    div.className = 'player-item' + (i === 0 ? ' selected' : '');
+    div.className = 'player-item' + (i === 0 ? ' selected' : '') + (i === lastAddedIndex ? ' just-added' : '');
     div.innerHTML = `
       <div class="player-avatar" style="background:${p.color};color:#000">${p.avatar}</div>
       <div class="player-info">
         <div class="player-name">${escapeHtml(p.name)}</div>
-        <div class="player-meta">Farbe • Platz ${i + 1}</div>
+        <div class="player-meta">Platz ${i + 1}</div>
       </div>
+      <span class="player-edit" title="Name ändern">✏️</span>
     `;
     div.onclick = () => editPlayer(i);
     list.appendChild(div);
   });
+  lastAddedIndex = -1;
+  const countEl = $('player-count');
+  if (countEl) countEl.textContent = engine.players.length + '/8';
+  const addBtn = $('btn-add-player');
+  if (addBtn) addBtn.disabled = engine.players.length >= 8;
+  const removeBtn = $('btn-remove-player');
+  if (removeBtn) removeBtn.disabled = engine.players.length <= 2;
   updateSetupSelection(0);
 }
 
@@ -149,6 +158,7 @@ $('btn-add-player').onclick = () => {
     color: COLORS[engine.players.length % COLORS.length],
     avatar: AVATARS[engine.players.length % AVATARS.length]
   });
+  lastAddedIndex = engine.players.length - 1;
   renderSetup();
 };
 
