@@ -286,7 +286,11 @@ function renderGame() {
   if (!engine) return;
 
   $('badge-phase').textContent = phaseLabel(engine.phase);
-  $('badge-round').textContent = 'Runde ' + engine.round;
+  $('badge-round').textContent = String(engine.round);
+  const betEl = $('stat-current-bet');
+  if (betEl) betEl.textContent = engine.currentBet.toLocaleString();
+  const blindsEl = $('stat-blinds');
+  if (blindsEl) blindsEl.textContent = engine.sb + ' / ' + engine.bb;
   updatePotDisplay();
   renderPlayers();
 

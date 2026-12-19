@@ -145,12 +145,33 @@
     <section id="screen-game" class="screen hidden">
       <!-- Top Bar -->
       <header class="game-header">
-        <div class="h-left">
-          <span id="badge-phase" class="phase-badge">PRE-FLOP</span>
-          <span id="badge-round" class="round-badge">Runde 1</span>
+        <div class="stat">
+          <span class="stat-icon">♠</span>
+          <div class="stat-text">
+            <span id="badge-phase" class="stat-label">PRE-FLOP</span>
+            <strong id="badge-round" class="stat-value">1</strong>
+          </div>
         </div>
-        <div class="h-center">
-          <div id="pot-display" class="pot-display">Pot: <span id="pot-amount">0</span> <span id="sidepot-hint" class="sidepot-hint"></span></div>
+        <div class="stat">
+          <span class="stat-icon">◉</span>
+          <div class="stat-text">
+            <span class="stat-label">Pot</span>
+            <strong class="stat-value pot-display"><span id="pot-amount">0</span><span id="sidepot-hint" class="sidepot-hint"></span></strong>
+          </div>
+        </div>
+        <div class="stat stat-betseg">
+          <span class="stat-icon">🔥</span>
+          <div class="stat-text">
+            <span class="stat-label">Einsatz</span>
+            <strong id="stat-current-bet" class="stat-value">0</strong>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon">⧉</span>
+          <div class="stat-text">
+            <span class="stat-label">Blinds</span>
+            <strong id="stat-blinds" class="stat-value">10 / 20</strong>
+          </div>
         </div>
         <div class="h-right">
           <button id="btn-mute" class="btn-icon" title="Stumm schalten">🔊</button>
@@ -179,9 +200,9 @@
         </div>
 
         <div id="hints-container" class="hints-container">
-          <div class="hint-slot" id="hint-1"><div class="hint-back">?</div><div class="hint-front hidden">Hinweis 1</div></div>
-          <div class="hint-slot" id="hint-2"><div class="hint-back">?</div><div class="hint-front hidden">Hinweis 2</div></div>
-          <div class="hint-slot" id="hint-3"><div class="hint-back">?</div><div class="hint-front hidden">Hinweis 3</div></div>
+          <div class="hint-slot" id="hint-1"><div class="hint-back">🔒 HINT 1</div><div class="hint-front hidden">Hinweis 1</div></div>
+          <div class="hint-slot" id="hint-2"><div class="hint-back">🔒 HINT 2</div><div class="hint-front hidden">Hinweis 2</div></div>
+          <div class="hint-slot" id="hint-3"><div class="hint-back">🔒 HINT 3</div><div class="hint-front hidden">Hinweis 3</div></div>
         </div>
 
       </div>
@@ -212,6 +233,9 @@
           </div>
         </div>
       </div>
+
+      <div class="corner-chip chip-gold" aria-hidden="true">100</div>
+      <div class="corner-chip chip-teal" aria-hidden="true">50</div>
 
       <div id="away-overlay" class="away-overlay hidden">
         <div class="away-title">⏸️ Pause</div>
