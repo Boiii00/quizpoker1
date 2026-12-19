@@ -23,6 +23,13 @@ let netMode = null; // null | 'host' | 'guest'
 let netMyId = null; // eigene Spieler-ID in der Host-Engine
 let inputPurpose = 'showdown'; // 'answerphase' = Pflichtantwort zu Rundenbeginn, 'showdown' = Eingabe in der Endphase
 let remoteAnsweredCount = 0; // Gast: Anzahl aller abgegebenen Antworten (vom Host mitgesendet)
+let currentRoomCode = '';
+const awayMap = new Map(); // Host: playerId -> {name, since, timeout} (abwesend, Spiel pausiert)
+const timedOutAway = new Set(); // Host: Spieler, deren 2 Min um sind (Spiel läuft weiter, Auto-Fold)
+let gamePaused = false; // Gast-Spiegel: Spiel ist pausiert
+let awayPlayers = []; // Gast-Spiegel: Namen der abwesenden Spieler
+let awaySinceEpoch = null; // Gast-Spiegel: Zeitstempel der ersten Abwesenheit
+const REJOIN_GRACE_MS = 2 * 60 * 1000;
 let lobbyPlayers = []; // Gast-Spiegel der Lobbyliste
 let myLobbyName = '';
 
@@ -353,6 +360,19 @@ function renderGame() {
   // Message
   $('game-message').textContent = engine.message || '';
 
+  // Abwesenheits-Pause anzeigen
+  const awayOv = $('away-overlay');
+  if (awayOv) {
+    const pausedNow = netMode === 'host' ? awayMap.size > 0 : (netMode === 'guest' && gamePaused);
+    awayOv.classList.toggle('hidden', !pausedNow);
+    if (pausedNow) {
+      const names = netMode === 'host' ? [...awayMap.values()].map(a => a.name) : awayPlayers;
+      $('away-text').textContent = names.length > 1
+        ? `${names.join(', ')} fehlen gerade…`
+        : `${names[0] || 'Ein Spieler'} fehlt gerade…`;
+    }
+  }
+
   // Antwort-Leiste direkt unter der Frage: Pflichtantwort zu Rundenbeginn, danach gesperrt
   const answerBar = $('answer-bar');
   if (answerBar) {
@@ -427,17 +447,19 @@ function renderPlayers() {
   container.innerHTML = '';
   engine.players.forEach((p) => {
     const div = document.createElement('div');
+    const isAway = netMode === 'host' ? awayMap.has(p.id) : (netMode === 'guest' && awayPlayers.includes(p.name));
     div.className = 'player-seat' +
       (p.id === currentActivePlayerId ? ' active-turn' : '') +
       (p.status === 'FOLDED' ? ' folded' : '') +
-      (p.status === 'BUSTED' ? ' busted' : '');
+      (p.status === 'BUSTED' ? ' busted' : '') +
+      (isAway ? ' busted' : '');
 
     let chipBadge = '';
     if (p.isDealer) chipBadge = '<div class="seat-chip dealer">D</div>';
     else if (p.isSB) chipBadge = '<div class="seat-chip sb">SB</div>';
     else if (p.isBB) chipBadge = '<div class="seat-chip bb">BB</div>';
 
-    const statusLabel = p.status === 'ACTIVE' ? 'ACTIVE' : p.status === 'FOLDED' ? 'FOLD' : p.status === 'ALL_IN' ? 'ALL-IN' : 'BUSTED';
+    const statusLabel = isAway ? 'GETRENNT' : p.status === 'ACTIVE' ? 'ACTIVE' : p.status === 'FOLDED' ? 'FOLD' : p.status === 'ALL_IN' ? 'ALL-IN' : 'BUSTED';
     const statusClass = p.status.toLowerCase();
 
     div.innerHTML = `
@@ -470,7 +492,14 @@ function updateActionButtons() {
     $('btn-allin').disabled = true;
     return;
   }
-  // Online: Buttons nur für den Spieler aktivieren, der am Zug ist
+  // Pausiert (jemand fehlt) oder online nicht am Zug: alles deaktivieren
+  if ((netMode === 'host' && awayMap.size > 0) || (netMode === 'guest' && gamePaused)) {
+    $('btn-fold').disabled = true;
+    $('btn-check-call').disabled = true;
+    $('btn-raise').disabled = true;
+    $('btn-allin').disabled = true;
+    return;
+  }
   if (netMode && p.id !== netMyId) {
     $('btn-fold').disabled = true;
     $('btn-check-call').disabled = true;
@@ -562,7 +591,13 @@ function initRaiseSlider() {
 
 function act(action, amount = 0) {
   $('raise-overlay').classList.add('hidden');
+  if (netMode === 'host' && awayMap.size > 0) {
+    audio.error();
+    $('game-message').textContent = '⏸️ Spiel pausiert – warte auf abwesende Spieler…';
+    return;
+  }
   if (netMode === 'guest') {
+    if (gamePaused) { audio.error(); $('game-message').textContent = '⏸️ Spiel pausiert – warte auf Spieler…'; return; }
     net.sendToHost({ type: 'action', playerId: netMyId, action, amount });
     return;
   }
@@ -573,6 +608,7 @@ function act(action, amount = 0) {
     return;
   }
   logDebug('Aktion ausgeführt', action, 'Spieler:', currentActivePlayerId?.name, 'Phase:', engine.phase);
+  if (netMode === 'host') autoFoldTimedOut();
   saveState();
   renderGame();
   if (engine.phase === 'SHOWDOWN_INPUT') {
@@ -807,6 +843,11 @@ function showFoldResult() {
 }
 
 function finishRound() {
+  if (netMode === 'host' && awayMap.size > 0) {
+    audio.error();
+    $('game-message').textContent = '⏸️ Spiel pausiert – warte auf abwesende Spieler…';
+    return;
+  }
   $('showdown-reveal').classList.remove('active');
   showdownActive = false;
 
@@ -845,6 +886,7 @@ function finishRound() {
 
 /* ---------- Game Over ---------- */
 function showGameOver() {
+  clearSession();
   const winner = engine.getWinner();
   showScreen('gameover');
   $('gameover-winner').textContent = winner
@@ -896,6 +938,67 @@ function saveState() {
 /* ============================================================
    Online-Lobby (PeerJS/WebRTC) – Host führt, Gäste empfangen
    ============================================================ */
+/* ---------- Session (für Rejoin nach Reload) ---------- */
+function saveSession(data) {
+  try { localStorage.setItem('quizpoker_session', JSON.stringify({ ...data, ts: Date.now() })); } catch (e) { /* ignorieren */ }
+}
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem('quizpoker_session')); } catch (e) { return null; }
+}
+function clearSession() {
+  try { localStorage.removeItem('quizpoker_session'); } catch (e) { /* ignorieren */ }
+}
+
+/* ---------- Abwesenheit / Pause / Timeout (Host) ---------- */
+function markAway(playerId) {
+  if (netMode !== 'host' || awayMap.has(playerId)) return;
+  const p = engine.players.find(x => x.id === playerId);
+  if (!p) return;
+  const timeout = setTimeout(() => expireAway(playerId), REJOIN_GRACE_MS);
+  awayMap.set(playerId, { name: p.name, since: Date.now(), timeout });
+  logDebug('Spieler abwesend, Spiel pausiert:', p.name);
+  broadcastState();
+  broadcastLobby();
+  updateLobbyUI();
+  if (engine.phase !== PHASES.IDLE) renderGame();
+}
+
+function clearAway(playerId) {
+  const a = awayMap.get(playerId);
+  if (a) { clearTimeout(a.timeout); awayMap.delete(playerId); }
+  timedOutAway.delete(playerId);
+}
+
+function expireAway(playerId) {
+  awayMap.delete(playerId);
+  timedOutAway.add(playerId);
+  const p = engine.players.find(x => x.id === playerId);
+  logDebug('Rejoin-Frist abgelaufen, Spiel läuft weiter:', p?.name);
+  if (engine.phase === PHASES.IDLE) {
+    // Noch in der Lobby: Spieler entfernen (falls noch erlaubt)
+    const i = engine.players.findIndex(x => x.id === playerId);
+    if (i >= 0) engine.removePlayer(i);
+    timedOutAway.delete(playerId);
+  } else {
+    autoFoldTimedOut();
+  }
+  broadcastState();
+  broadcastLobby();
+  updateLobbyUI();
+  if (engine.phase !== PHASES.IDLE) renderGame();
+}
+
+function autoFoldTimedOut() {
+  if (!engine) return;
+  let guard = 0;
+  while (engine.currentPlayerIndex >= 0 && guard++ < 24) {
+    const cur = engine.players[engine.currentPlayerIndex];
+    if (!cur || !timedOutAway.has(cur.id)) break;
+    const res = engine.playerAction(cur.id, ACTIONS.FOLD);
+    if (!res.ok) break;
+  }
+}
+
 function lobbyMsg(t) { const el = $('lobby-status'); if (el) el.textContent = t || ''; }
 function lobbyList() { return engine ? engine.players.map(p => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar })) : []; }
 
@@ -906,15 +1009,16 @@ function updateLobbyUI() {
   list.innerHTML = '';
   ps.forEach((p, i) => {
     const chip = document.createElement('span');
-    chip.className = 'lobby-player-chip' + (netMode === 'host' && i === 0 ? ' host' : '');
-    chip.innerHTML = `<span class="lobby-player-avatar" style="background:${p.color}">${p.avatar}</span>${escapeHtml(p.name)}`;
+    const isAway = netMode === 'host' ? awayMap.has(p.id) : awayPlayers.includes(p.name);
+    chip.className = 'lobby-player-chip' + (netMode === 'host' && i === 0 ? ' host' : '') + (isAway ? ' away' : '');
+    chip.innerHTML = `<span class="lobby-player-avatar" style="background:${p.color}">${p.avatar}</span>${escapeHtml(p.name)}${isAway ? '<span class="away-badge">getrennt</span>' : ''}`;
     list.appendChild(chip);
   });
   const startBtn = $('btn-host-start');
   if (startBtn) {
     startBtn.classList.toggle('hidden', netMode !== 'host');
-    startBtn.disabled = ps.length < 2;
-    startBtn.textContent = ps.length < 2 ? 'Spiel starten (ab 2 Spieler)' : 'Spiel starten (' + ps.length + ' Spieler)';
+    startBtn.disabled = ps.length < 2 || awayMap.size > 0;
+    startBtn.textContent = awayMap.size > 0 ? '⏸️ Warte auf Rückkehr…' : ps.length < 2 ? 'Spiel starten (ab 2 Spieler)' : 'Spiel starten (' + ps.length + ' Spieler)';
   }
 }
 
@@ -960,6 +1064,9 @@ function sanitizeStateFor(playerId) {
   st.answeredCount = engine.players.filter(p =>
     (p.status === 'ACTIVE' || p.status === 'ALL_IN') && engine.showdownInputs[p.id] !== undefined
   ).length;
+  st.gamePaused = awayMap.size > 0;
+  st.awayPlayers = [...awayMap.values()].map(a => a.name);
+  st.awaySince = awayMap.size ? Math.min(...[...awayMap.values()].map(a => a.since)) : null;
   const revealed = st.phase === PHASES.SHOWDOWN_REVEAL || st.phase === PHASES.ROUND_END;
   if (st.question && !revealed) delete st.question.answer;
   if (!revealed) {
@@ -972,6 +1079,7 @@ function sanitizeStateFor(playerId) {
 
 function broadcastState(extra = {}) {
   if (netMode !== 'host') return;
+  saveState();
   net.conns.forEach((conn) => {
     net.sendTo(conn, { type: 'state', state: sanitizeStateFor(conn.playerId), ...extra });
   });
@@ -1066,7 +1174,11 @@ function applyRemoteState(data) {
   const st = data.state;
   if (!st) return;
   remoteAnsweredCount = st.answeredCount || 0;
+  gamePaused = !!st.gamePaused;
+  awayPlayers = st.awayPlayers || [];
+  awaySinceEpoch = st.awaySince || null;
   engine.loadState(st);
+  if (engine.phase === PHASES.IDLE) { showScreen('setup'); setOnlineLobbyUI(true); updateLobbyUI(); return; }
   if (st.question && st.question.id) usedIds.add(st.question.id);
   if (data.gameOver) { showGameOver(); return; }
   showScreen('game');
@@ -1080,6 +1192,11 @@ function handleNetMessage(data, conn) {
   if (!data || !data.type) return;
 
   if (netMode === 'host') {
+    // Pausiert, solange jemand fehlt (Join/Rejoin sind immer erlaubt)
+    if (awayMap.size > 0 && data.type !== 'join' && data.type !== 'rejoin') {
+      net.sendTo(conn, { type: 'notice', msg: '⏸️ Spiel pausiert – warte auf abwesende Spieler…' });
+      return;
+    }
     if (data.type === 'join') {
       if (engine.players.length >= 8) { net.sendTo(conn, { type: 'error', msg: 'Lobby ist voll (max. 8 Spieler).' }); return; }
       const idx = engine.players.length;
@@ -1091,6 +1208,18 @@ function handleNetMessage(data, conn) {
       broadcastLobby();
       updateLobbyUI();
       lobbyMsg(engine.players.length + ' Spieler in der Lobby.');
+    } else if (data.type === 'rejoin') {
+      const p = engine.players.find(x => x.id === data.playerId);
+      if (!p) { net.sendTo(conn, { type: 'error', msg: 'Spieler in dieser Partie nicht gefunden.' }); return; }
+      conn.playerId = p.id;
+      clearAway(p.id);
+      net.sendTo(conn, { type: 'welcome', playerId: p.id, players: lobbyList(), config: collectConfig() });
+      net.sendTo(conn, { type: 'state', state: sanitizeStateFor(p.id), toScreen: 'game' });
+      broadcastLobby();
+      broadcastState();
+      updateLobbyUI();
+      if (engine.phase !== PHASES.IDLE) renderGame();
+      logDebug('Spieler wieder da:', p.name);
     } else if (data.type === 'action') {
       const res = engine.playerAction(data.playerId, data.action, data.amount || 0);
       if (!res.ok) { net.sendTo(conn, { type: 'notice', msg: res.error || 'Aktion nicht möglich' }); return; }
@@ -1115,6 +1244,7 @@ function handleNetMessage(data, conn) {
   if (netMode === 'guest') {
     if (data.type === 'welcome') {
       netMyId = data.playerId;
+      saveSession({ role: 'guest', code: currentRoomCode, name: myLobbyName, playerId: netMyId });
       lobbyPlayers = data.players || [];
       applyConfigToUI(data.config);
       updateLobbyUI();
@@ -1137,6 +1267,7 @@ function handleNetMessage(data, conn) {
 
 function leaveLobby() {
   netMode = null; netMyId = null; lobbyPlayers = [];
+  clearSession();
   try { net.destroy(); } catch (e) { /* ignorieren */ }
   try { storage.clearState(); } catch (e) { /* ignorieren */ }
   try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignorieren */ }
@@ -1151,6 +1282,8 @@ $('btn-create-lobby').onclick = () => {
   engine = new QuizPokerEngine();
   engine.addPlayer({ name: myLobbyName, color: COLORS[0], avatar: AVATARS[0] });
   netMyId = engine.players[0].id;
+  currentRoomCode = code;
+  saveSession({ role: 'host', code, name: myLobbyName, playerId: netMyId });
   $('lobby-code-display').textContent = code;
   const link = location.origin && location.origin !== 'null'
     ? location.origin + location.pathname + '?room=' + code
@@ -1171,6 +1304,8 @@ $('btn-join-lobby').onclick = () => {
   if (!code) return lobbyMsg('Bitte einen Lobby-Code eingeben oder Einladungslink öffnen.');
   myLobbyName = ($('lobby-name').value.trim().slice(0, 12)) || 'Spieler';
   netMode = 'guest';
+  currentRoomCode = code;
+  saveSession({ role: 'guest', code, name: myLobbyName, playerId: null });
   $('lobby-code-display').textContent = code;
   setOnlineLobbyUI(true);
   lobbyMsg('Verbinde mit Lobby ' + code + '…');
@@ -1208,6 +1343,7 @@ $('btn-host-start').onclick = async () => {
   engine.message = 'Vor dem Flop';
   engine.startNewGame();
   engine.setQuestion(pickQuestion());
+  saveState();
   showScreen('game');
   renderGame();
   broadcastState({ toScreen: 'game' });
@@ -1220,18 +1356,91 @@ document.querySelectorAll('#screen-setup .setup-grid select, #screen-setup .setu
   });
 });
 
+function updateAwayCountdown() {
+  const el = $('away-countdown');
+  if (!el) return;
+  let since = null;
+  if (netMode === 'host') since = awayMap.size ? Math.min(...[...awayMap.values()].map(a => a.since)) : null;
+  else if (netMode === 'guest') since = awaySinceEpoch;
+  if (!since) { el.textContent = ''; return; }
+  const remain = Math.max(0, REJOIN_GRACE_MS - (Date.now() - since));
+  const mm = Math.floor(remain / 60000);
+  const ss = Math.floor((remain % 60000) / 1000);
+  el.textContent = remain > 0
+    ? `⏳ Ohne Rückkehr geht es in ${mm}:${String(ss).padStart(2, '0')} weiter`
+    : '⏳ Zeit um – das Spiel läuft weiter…';
+}
+setInterval(updateAwayCountdown, 500);
+
+function guestReconnect(ses, attemptsLeft = 6) {
+  netMode = 'guest';
+  netMyId = ses.playerId;
+  myLobbyName = ses.name || 'Spieler';
+  currentRoomCode = ses.code;
+  $('lobby-code-display').textContent = ses.code;
+  setOnlineLobbyUI(true);
+  lobbyMsg('Verbinde erneut mit Lobby ' + ses.code + '…');
+  requestWakeLock();
+  const tryOnce = (left) => {
+    try { net.destroy(); } catch (e) { /* ignorieren */ }
+    net.connectToHost(ses.code,
+      () => { net.sendToHost({ type: 'rejoin', playerId: ses.playerId, name: ses.name }); lobbyMsg('Verbunden – warte auf Bestätigung vom Host…'); },
+      () => {
+        if (left > 0) { lobbyMsg('Host noch nicht erreichbar – neuer Versuch…'); setTimeout(() => tryOnce(left - 1), 3000); }
+        else lobbyMsg('Host nicht erreichbar. Später erneut versuchen oder Session verwerfen.');
+      });
+  };
+  tryOnce(attemptsLeft);
+}
+
+function hostResume(ses) {
+  const st = storage.loadState();
+  if (!st) { lobbyMsg('Kein gespeicherter Spielstand gefunden – bitte neue Lobby erstellen.'); return; }
+  netMode = 'host';
+  currentRoomCode = ses.code;
+  myLobbyName = ses.name || 'Host';
+  engine = new QuizPokerEngine();
+  engine.loadState(st);
+  netMyId = ses.playerId;
+  if (!engine.players.some(p => p.id === netMyId)) { lobbyMsg('Gespeicherter Host-Spieler nicht gefunden.'); return; }
+  $('lobby-code-display').textContent = ses.code;
+  const link = location.origin && location.origin !== 'null'
+    ? location.origin + location.pathname + '?room=' + ses.code
+    : location.href.split('?')[0] + '?room=' + ses.code;
+  $('lobby-link').value = link;
+  setOnlineLobbyUI(true);
+  lobbyMsg('Host wird wiederhergestellt…');
+  requestWakeLock();
+  net.initHost(ses.code, () => {
+    engine.players.forEach(p => { if (p.id !== netMyId) markAway(p.id); });
+    if (engine.phase === PHASES.IDLE) { showScreen('setup'); }
+    else { showScreen('game'); renderGame(); }
+    updateLobbyUI();
+    lobbyMsg('Host zurück – Gäste können jetzt mit „Wieder einsteigen“ zurückkehren.');
+  }, () => lobbyMsg('Lobby konnte nicht wiederhergestellt werden.'));
+}
+
+$('btn-rejoin').onclick = () => {
+  const ses = loadSession();
+  if (!ses || !ses.code) return;
+  if (ses.role === 'host') hostResume(ses);
+  else guestReconnect(ses);
+};
+
+$('btn-clear-session').onclick = () => {
+  clearSession();
+  $('rejoin-box').classList.add('hidden');
+};
+
 // Nachrichten + Verbindungs-Events verdrahten
 net.onMessage = (data, conn) => handleNetMessage(data, conn);
 net.onDisconnect = (conn) => {
   if (netMode === 'host') {
-    const pid = conn.playerId;
-    if (engine && engine.phase === PHASES.IDLE && pid) {
-      const i = engine.players.findIndex(p => p.id === pid);
-      if (i >= 0) { engine.removePlayer(i); broadcastLobby(); updateLobbyUI(); }
-    }
-    lobbyMsg('Ein Spieler hat die Verbindung verloren.');
+    if (conn.playerId) markAway(conn.playerId);
+    else lobbyMsg('Ein Spieler hat die Verbindung verloren.');
   } else if (netMode === 'guest') {
-    lobbyMsg('Verbindung zum Host getrennt.');
+    lobbyMsg('Verbindung zum Host getrennt – innerhalb von 2 Minuten über „Wieder einsteigen“ zurückkehren (Button erscheint nach dem Neuladen).');
+    gamePaused = true;
   }
 };
 
@@ -1246,7 +1455,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Immer frisch starten (kein Laden der vorherigen Runde bei Reload/Link)
-  storage.clearState();
+  // Ausnahme: Host-Session behalten, damit „Wieder einsteigen“ den Spielstand nutzen kann
+  const ses = loadSession();
+  if (!(ses && ses.role === 'host')) storage.clearState();
   usedIds = storage.loadUsedIds();
   settings = storage.loadSettings();
   audio.mute(settings.muted);
@@ -1265,6 +1476,14 @@ window.addEventListener('DOMContentLoaded', async () => {
   logDebug('Frisch gestartet', 'Spieleranzahl:', engine.players.length, 'Phase:', engine.phase);
   showScreen('setup');
   renderSetup();
+
+  // Rejoin-Button anbieten, falls eine Session (Reload/Ausfall) gespeichert ist
+  if (ses && ses.code) {
+    $('rejoin-box').classList.remove('hidden');
+    $('rejoin-text').textContent = ses.role === 'host'
+      ? `Host-Sitzung gefunden (Lobby ${ses.code})${storage.loadState() ? ' – Spielstand vorhanden ✓' : ''}`
+      : `Du warst als „${ses.name || 'Spieler'}“ in Lobby ${ses.code} unterwegs.`;
+  }
 
   // Fragen erst jetzt laden – Setup/Engine existieren bereits
   try {

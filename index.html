@@ -33,6 +33,13 @@
       <div class="setup-card online-card">
         <h3>Online-Lobby</h3>
         <div id="lobby-entry">
+          <div id="rejoin-box" class="rejoin-box hidden">
+            <p id="rejoin-text" class="hint"></p>
+            <div class="lobby-actions">
+              <button id="btn-rejoin" class="btn btn-primary">🔄 Wieder einsteigen</button>
+            </div>
+            <button id="btn-clear-session" class="btn btn-ghost btn-clear-session">Session verwerfen</button>
+          </div>
           <label class="row">
             <span>Dein Name</span>
             <input type="text" id="lobby-name" class="lobby-input" maxlength="12" placeholder="Name" autocomplete="off">
@@ -204,6 +211,12 @@
             <button id="btn-raise-cancel" class="btn btn-small btn-ghost">Ablehnen</button>
           </div>
         </div>
+      </div>
+
+      <div id="away-overlay" class="away-overlay hidden">
+        <div class="away-title">⏸️ Pause</div>
+        <div id="away-text">Ein Spieler fehlt gerade…</div>
+        <div id="away-countdown" class="away-countdown"></div>
       </div>
 
       <div id="game-message" class="game-message"></div>
