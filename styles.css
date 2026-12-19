@@ -1087,7 +1087,10 @@ body::after {
   #screen-setup .player-item { padding: 0.35rem 0.5rem; min-height: 0; }
   #screen-setup .player-avatar { width: 38px; height: 38px; font-size: 1.25rem; }
   #screen-setup .player-meta { display: none; }
-  #screen-setup .setup-grid .setup-card:last-child .row.check { display: inline-flex; margin: 0 0.8rem 0.3rem 0; }
+  #screen-setup .setup-grid .setup-card:last-child { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+  #screen-setup .setup-grid .setup-card:last-child > h3 { flex: 0 0 100%; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { display: inline-flex; flex: 1 1 42%; margin: 0 0.25rem 0.3rem 0; font-size: 0.75rem; line-height: 1.15; }
+  #screen-setup .setup-card:last-child .hint { display: none; }
   #screen-setup .row { margin-bottom: 0.4rem; }
 }
 
@@ -1153,6 +1156,7 @@ body::after {
   #screen-setup .player-list { min-height: 151px; }
   #screen-setup .btn-start { padding: 0.5rem 1rem; font-size: 0.92rem; }
   .setup-header .logo { font-size: 1.3rem; }
+  #screen-setup .setup-stats { display: none; }
 }
 
 /* Handy hochformat: Spielerkarte volle Breite oben, Tisch+Kategorien nebeneinander */
@@ -1612,4 +1616,81 @@ body::after {
   #screen-game .answer-bar { display: none; }
   #screen-game .table { margin-top: 0.25rem; }
   #screen-game #game-message { min-height: 0; font-size: 0.75rem; }
+}
+/* ============================================================
+   Hauptseite im Referenz-Design: Filz-Pattern,
+   dunkle Karten mit Goldrand & Eck-♣, Info-Leiste.
+   ============================================================ */
+#screen-setup {
+  background-color: #06402a;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255,240,180,0.10), transparent 62%),
+    radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.38) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Ctext x='10' y='36' font-size='24' fill='%23ffffff' fill-opacity='0.05'%3E%E2%99%A0%3C/text%3E%3Ctext x='52' y='78' font-size='20' fill='%23ffd700' fill-opacity='0.055'%3E%E2%99%A5%3C/text%3E%3C/svg%3E");
+}
+#screen-setup .setup-stats {
+  display: flex; align-items: stretch; gap: 0;
+  max-width: 620px; margin: 0.8rem auto 0;
+  border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(8,26,18,0.92), rgba(4,14,10,0.95));
+  border: 1.5px solid rgba(212,160,60,0.55);
+  box-shadow: inset 0 1px 0 rgba(255,220,150,0.12), 0 10px 26px rgba(0,0,0,0.45);
+}
+#screen-setup .setup-stat {
+  flex: 1 1 0; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+  padding: 0.45rem 0.6rem;
+}
+#screen-setup .setup-stat + .setup-stat { border-left: 1px solid rgba(212,160,60,0.28); }
+#screen-setup .stat-icon {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1.5px solid rgba(212,160,60,0.6);
+  background: radial-gradient(circle at 38% 32%, rgba(255,220,120,0.22), rgba(0,0,0,0.45));
+  color: var(--gold); font-size: 0.9rem;
+}
+#screen-setup .stat-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+#screen-setup .stat-label { font-size: 0.6rem; font-weight: 800; letter-spacing: 1.4px; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
+#screen-setup .stat-value { font-size: 1.05rem; font-weight: 800; color: #fff; white-space: nowrap; }
+
+#screen-setup .setup-card {
+  background: linear-gradient(165deg, #141a24 0%, #0b0f16 70%);
+  border: 1.5px solid rgba(212,160,60,0.45);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+#screen-setup .setup-card::before {
+  content: "♣"; inset: auto; top: 0.5rem; left: 0.85rem;
+  width: auto; height: auto; background: none;
+  color: rgba(212,160,60,0.7); font-size: 0.95rem; line-height: 1;
+  animation: none;
+}
+#screen-setup .setup-card::after {
+  content: "♣"; position: absolute; right: 0.85rem; bottom: 0.4rem;
+  color: rgba(212,160,60,0.7); font-size: 0.95rem; line-height: 1; pointer-events: none;
+}
+#screen-setup .setup-card h3 { color: var(--gold); letter-spacing: 2px; padding-left: 1.1rem; }
+#screen-setup .online-card {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Ctext x='6' y='28' font-size='16' fill='%23ffffff' fill-opacity='0.07'%3E%E2%99%A5%3C/text%3E%3Ctext x='40' y='62' font-size='14' fill='%23ffffff' fill-opacity='0.06'%3E%E2%99%A6%3C/text%3E%3C/svg%3E"),
+    linear-gradient(90deg, #57101e, #7a1626 50%, #57101e);
+  background-color: #57101e;
+}
+#screen-setup .player-item { background: rgba(4,10,8,0.55); }
+#screen-setup select, #screen-setup .lobby-input { background-color: #0d1219; }
+#screen-setup .setup-card:hover { border-color: rgba(212,160,60,0.6); }
+
+@media (max-width: 600px) {
+  #screen-setup .setup-header .subtitle { display: none; }
+  #screen-setup .setup-stats { margin-top: 0.55rem; }
+  #screen-setup .setup-stat { padding: 0.35rem 0.4rem; gap: 0.3rem; }
+  #screen-setup .stat-icon { width: 25px; height: 25px; font-size: 0.75rem; }
+  #screen-setup .stat-label { font-size: 0.52rem; letter-spacing: 0.8px; }
+  #screen-setup .stat-value { font-size: 0.88rem; }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  #screen-setup .setup-stats { display: none; }
+  #lobby-entry .lobby-actions .btn { padding: 0.4rem 0.3rem; font-size: 0.75rem; }
+  #screen-setup .setup-card:last-child .row.check { margin-bottom: 0.15rem; font-size: 0.72rem; }
+  #screen-setup .setup-card:last-child .row.check input { width: 18px; height: 18px; }
 }

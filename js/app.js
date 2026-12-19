@@ -122,6 +122,7 @@ function renderSetup() {
     list.appendChild(div);
   });
   lastAddedIndex = -1;
+  updateSetupSummary();
   const countEl = $('player-count');
   if (countEl) countEl.textContent = engine.players.length + '/8';
   const addBtn = $('btn-add-player');
@@ -1057,6 +1058,7 @@ function applyConfigToUI(cfg) {
     if (el) el.checked = (cfg.categories || []).includes(name);
   });
   try { engine.setConfig(cfg); } catch (e) { /* ignorieren */ }
+  updateSetupSummary();
 }
 
 function genRoomCode() {
@@ -1357,6 +1359,22 @@ $('btn-host-start').onclick = async () => {
   renderGame();
   broadcastState({ toScreen: 'game' });
 };
+
+function updateSetupSummary() {
+  const set = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+  set('sum-players', (engine ? engine.players.length : 0) + '/8');
+  let catCount = 0;
+  document.querySelectorAll('#cat-allgemein,#cat-filme,#cat-games,#cat-sport,#cat-geografie,#cat-geschichte,#cat-wissenschaft,#cat-musik,#cat-essen')
+    .forEach(el => { if (el.checked) catCount++; });
+  set('sum-cats', catCount + '/9');
+  const stack = $('cfg-stack');
+  if (stack) set('sum-stack', Number(stack.value).toLocaleString());
+  const blinds = $('cfg-blinds');
+  if (blinds) set('sum-blinds', blinds.value.replace('/', ' / '));
+}
+document.querySelectorAll('#screen-setup .setup-grid select, #screen-setup .setup-grid input').forEach(el => {
+  el.addEventListener('change', updateSetupSummary);
+});
 
 // Host: Änderungen in der Pre-Lobby sofort an alle Gäste senden
 document.querySelectorAll('#screen-setup .setup-grid select, #screen-setup .setup-grid input').forEach(el => {
