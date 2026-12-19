@@ -8,6 +8,7 @@ const net = {
   peer: null,
   conn: null,              // Gast: Verbindung zum Host
   conns: new Map(),        // Host: peerId -> connection (conn.playerId wird beim Join gesetzt)
+  connsByPlayer: new Map(), // Host: playerId -> aktuelle connection (fuer Rejoin-Zuordnung)
   isHost: false,
   onMessage: null,         // (data, conn) => {}
   onDisconnect: null,      // (conn) => {}
@@ -61,7 +62,7 @@ const net = {
 
   destroy() {
     try { if (this.peer) this.peer.destroy(); } catch (e) { /* ignorieren */ }
-    this.peer = null; this.conn = null; this.conns.clear(); this.isHost = false;
+    this.peer = null; this.conn = null; this.conns.clear(); this.connsByPlayer.clear(); this.isHost = false;
   }
 };
 

@@ -958,6 +958,17 @@ function clearSession() {
 }
 
 /* ---------- Abwesenheit / Pause / Timeout (Host) ---------- */
+function registerConn(conn, playerId) {
+  // Nur die neueste Verbindung eines Spielers zaehlt; alte (abgebrochene) schließen
+  net.connsByPlayer.forEach((c, pid) => {
+    if (pid === playerId && c !== conn) {
+      try { c.close(); } catch (e) { /* ignorieren */ }
+      net.conns.delete(c.peer);
+    }
+  });
+  net.connsByPlayer.set(playerId, conn);
+}
+
 function markAway(playerId) {
   if (netMode !== 'host' || awayMap.has(playerId)) return;
   const p = engine.players.find(x => x.id === playerId);
@@ -1214,6 +1225,7 @@ function handleNetMessage(data, conn) {
       engine.addPlayer({ name, color: COLORS[idx % COLORS.length], avatar: AVATARS[idx % AVATARS.length] });
       const p = engine.players[engine.players.length - 1];
       conn.playerId = p.id;
+      registerConn(conn, p.id);
       net.sendTo(conn, { type: 'welcome', playerId: p.id, players: lobbyList(), config: collectConfig() });
       broadcastLobby();
       updateLobbyUI();
@@ -1222,6 +1234,7 @@ function handleNetMessage(data, conn) {
       const p = engine.players.find(x => x.id === data.playerId);
       if (!p) { net.sendTo(conn, { type: 'error', msg: 'Spieler in dieser Partie nicht gefunden.' }); return; }
       conn.playerId = p.id;
+      registerConn(conn, p.id);
       clearAway(p.id);
       net.sendTo(conn, { type: 'welcome', playerId: p.id, players: lobbyList(), config: collectConfig() });
       net.sendTo(conn, { type: 'state', state: sanitizeStateFor(p.id), toScreen: 'game' });
@@ -1384,6 +1397,15 @@ document.querySelectorAll('#screen-setup .setup-grid select, #screen-setup .setu
 });
 
 function updateAwayCountdown() {
+  // Selbstheilung: Wer wieder eine offene Verbindung hat, ist nicht mehr abwesend
+  if (netMode === 'host' && awayMap.size) {
+    let healed = false;
+    for (const pid of [...awayMap.keys()]) {
+      const c = net.connsByPlayer.get(pid);
+      if (c && c.open) { clearAway(pid); healed = true; }
+    }
+    if (healed) { broadcastState(); broadcastLobby(); updateLobbyUI(); if (engine && engine.phase !== PHASES.IDLE) renderGame(); }
+  }
   const el = $('away-countdown');
   if (!el) return;
   let since = null;
@@ -1492,8 +1514,17 @@ $('btn-clear-session').onclick = () => {
 net.onMessage = (data, conn) => handleNetMessage(data, conn);
 net.onDisconnect = (conn) => {
   if (netMode === 'host') {
-    if (conn.playerId) markAway(conn.playerId);
-    else lobbyMsg('Ein Spieler hat die Verbindung verloren.');
+    const pid = conn.playerId;
+    // Nur die aktuelle Verbindung eines Spielers zaehlt: Schließt eine alte
+    // (z. B. vom Reload vor dem Rejoin) spaet, ignorieren wir das Event.
+    if (pid && net.connsByPlayer.get(pid) === conn) {
+      net.connsByPlayer.delete(pid);
+      markAway(pid);
+    } else if (pid) {
+      logDebug('Alte Verbindung geschlossen (ignoriert, Spieler ist schon wieder da):', pid);
+    } else {
+      lobbyMsg('Ein Spieler hat die Verbindung verloren.');
+    }
   } else if (netMode === 'guest') {
     lobbyMsg('Verbindung zum Host getrennt – innerhalb von 2 Minuten über „Wieder einsteigen“ zurückkehren (Button erscheint nach dem Neuladen).');
     gamePaused = true;
