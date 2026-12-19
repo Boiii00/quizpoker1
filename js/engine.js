@@ -422,7 +422,14 @@ class QuizPokerEngine {
     this.hintsRevealed = 3;
     this.phase = PHASES.SHOWDOWN_INPUT;
     this.currentPlayerIndex = -1;
-    this.showdownInputs = {};
+    // Frühe Antworten (direkt bei der Frage eingegeben) behalten,
+    // nur Inputs von gefoldeten/ausgeschiedenen Spielern verwerfen
+    this.showdownInputs = Object.fromEntries(
+      Object.entries(this.showdownInputs).filter(([pid]) => {
+        const p = this.players.find(x => x.id === pid);
+        return p && p.status !== 'FOLDED' && p.status !== 'BUSTED';
+      })
+    );
     this.players.forEach(p => {
       if (p.status === 'ACTIVE' || p.status === 'ALL_IN') {
         p.answer = null;

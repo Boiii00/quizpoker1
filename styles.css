@@ -857,6 +857,28 @@ body::after {
 }
 .lobby-player-chip.host::after { content: "Host"; font-size: 0.62rem; letter-spacing: 1px; color: var(--gold); border: 1px solid rgba(255,215,0,0.4); border-radius: 99px; padding: 1px 6px; margin-left: 2px; }
 
+/* Antwort-Leiste direkt unter der Frage */
+.answer-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.55rem 0.9rem;
+  margin-top: 0.8rem; padding: 0.55rem 0.9rem;
+  background: linear-gradient(160deg, rgba(42,30,54,0.92), rgba(15,11,21,0.95));
+  border: 1px solid rgba(255,215,0,0.22); border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 6px 18px rgba(0,0,0,0.35);
+  animation: fadeUp 400ms ease both;
+}
+#answer-status-text { font-weight: 800; letter-spacing: 0.4px; color: var(--text); font-size: clamp(0.85rem, 3.4vw, 1rem); }
+.btn-answer { padding: 0.55rem 1.1rem; font-size: 0.92rem; min-height: 44px; }
+.seat-answered {
+  font-size: 0.6rem; font-weight: 900; letter-spacing: 0.6px; margin-top: 3px;
+  color: #003322; background: linear-gradient(180deg, #2fe39b, #00b377);
+  border-radius: 999px; padding: 2px 8px; box-shadow: 0 2px 8px rgba(0,208,132,0.35);
+}
+.reveal-item.winner-row {
+  border-color: var(--gold);
+  background: linear-gradient(90deg, rgba(255,215,0,0.20), rgba(255,215,0,0.03) 75%);
+  box-shadow: 0 0 20px rgba(255,215,0,0.20);
+}
+
 /* Eingabe-Gruppen: umbrechbar statt überlaufend (.hidden gewinnt weiterhin per !important) */
 #input-estimate { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; }
 #input-mc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }

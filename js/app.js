@@ -21,6 +21,7 @@ let showdownActive = false;
 /* ---------- Online-Modus (Host = autoritativ, Gast = Mirror) ---------- */
 let netMode = null; // null | 'host' | 'guest'
 let netMyId = null; // eigene Spieler-ID in der Host-Engine
+let inputPurpose = 'showdown'; // 'early' = Antwort direkt bei der Frage, 'showdown' = Eingabe in der Endphase
 let lobbyPlayers = []; // Gast-Spiegel der Lobbyliste
 let myLobbyName = '';
 
@@ -362,6 +363,36 @@ function renderGame() {
   // Message
   $('game-message').textContent = engine.message || '';
 
+  // Antwort-Leiste direkt unter der Frage (ab Pre-Flop beantwortbar)
+  const answerBar = $('answer-bar');
+  if (answerBar) {
+    const inRound = ['PRE_FLOP', 'FLOP', 'TURN', 'RIVER', 'SHOWDOWN_INPUT'].includes(engine.phase);
+    const showAns = !!engine.question && inRound;
+    answerBar.classList.toggle('hidden', !showAns);
+    if (showAns) {
+      const btn = $('btn-enter-answer');
+      const txt = $('answer-status-text');
+      if (netMode) {
+        const me = engine.players.find(p => p.id === netMyId);
+        const mine = engine.showdownInputs[netMyId];
+        const entries = Object.keys(engine.showdownInputs).length;
+        const canAnswer = !!me && (me.status === 'ACTIVE' || me.status === 'ALL_IN');
+        btn.disabled = !canAnswer;
+        btn.textContent = mine !== undefined ? '✍️ Antwort ändern' : '✍️ Antwort eingeben';
+        txt.textContent = mine !== undefined
+          ? `✓ Deine Antwort: ${mine} (${entries} abgegeben)`
+          : '✍️ Noch keine Antwort – wer näher dran ist, gewinnt!';
+      } else {
+        const cur = engine.currentPlayerIndex >= 0 ? engine.players[engine.currentPlayerIndex] : null;
+        const pool = engine.players.filter(p => p.status === 'ACTIVE' || p.status === 'ALL_IN');
+        const answered = pool.filter(p => engine.showdownInputs[p.id] !== undefined).length;
+        btn.disabled = !cur;
+        btn.textContent = cur ? `✍️ ${cur.name} antworten` : '✍️ Antwort eingeben';
+        txt.textContent = `✓ ${answered}/${pool.length} Antworten – wer näher dran ist, gewinnt!`;
+      }
+    }
+  }
+
   // Showdown / Fold-End states
   if (netMode) {
     // Online: jeder gibt nur die eigene Antwort ein (kein Privacy-Gate nötig)
@@ -405,6 +436,7 @@ function renderPlayers() {
       <div class="seat-name">${escapeHtml(p.name)}</div>
       <div class="seat-stack">${p.stack.toLocaleString()}</div>
       ${p.bet > 0 ? '<div class="seat-bet">Bet ' + p.bet.toLocaleString() + '</div>' : ''}
+      ${engine.showdownInputs[p.id] !== undefined ? '<div class="seat-answered">✓ Antwort</div>' : ''}
       <div class="seat-status ${statusClass}">${statusLabel}</div>
     `;
     container.appendChild(div);
@@ -461,6 +493,23 @@ $('btn-raise').onclick = () => {
   initRaiseSlider();
 };
 $('btn-allin').onclick = () => { audio.allin(); act(ACTIONS.ALL_IN); };
+
+// Antwort direkt bei der Frage eingeben (jederzeit während der Runde änderbar)
+$('btn-enter-answer').onclick = () => {
+  if (!engine || !engine.question) return;
+  inputPurpose = 'early';
+  if (netMode) {
+    const me = engine.players.find(p => p.id === netMyId);
+    if (!me || (me.status !== 'ACTIVE' && me.status !== 'ALL_IN')) return;
+    currentActivePlayerId = netMyId;
+    openInputPanel();
+  } else {
+    // Pass-and-Play: nur der Spieler am Zug, nach Privacy-Gate
+    const cur = engine.currentPlayerIndex >= 0 ? engine.players[engine.currentPlayerIndex] : null;
+    if (!cur) return;
+    openPrivacyGate(cur.id);
+  }
+};
 
 function initRaiseSlider() {
   const p = engine.players[engine.currentPlayerIndex];
@@ -525,6 +574,7 @@ function act(action, amount = 0) {
 /* ---------- Showdown Flow ---------- */
 function startShowdown() {
   if (netMode) { openOwnShowdownInput(); return; }
+  inputPurpose = 'showdown';
   if (showdownActive) return;
   const next = findFirstShowdownPlayer();
   logDebug('Showdown beginnt', 'Nächster Spieler:', next ? next.name : 'keiner');
@@ -629,7 +679,7 @@ function submitInput(answer) {
     saveState();
     $('input-panel').classList.remove('active');
     broadcastState();
-    if (allShowdownAnswered()) {
+    if (engine.phase === PHASES.SHOWDOWN_INPUT && allShowdownAnswered()) {
       onlineReveal();
     } else {
       renderGame();
@@ -640,6 +690,11 @@ function submitInput(answer) {
   audio.chip();
   saveState();
   $('input-panel').classList.remove('active');
+  if (inputPurpose === 'early') {
+    // Frühe Antwort: einfach zurück ins Spiel, Wettrunde geht weiter
+    renderGame();
+    return;
+  }
 
   const next = findFirstShowdownPlayer();
   if (next) {
@@ -676,15 +731,19 @@ function showReveal(alreadyRevealed = false) {
     answer: engine.showdownInputs[p.id]
   })).sort((a, b) => a.deviation - b.deviation);
 
-  scored.forEach(s => {
+  const medals = ['🥇', '🥈', '🥉'];
+  scored.forEach((s, idx) => {
     const div = document.createElement('div');
-    div.className = 'reveal-item';
+    div.className = 'reveal-item' + (idx === 0 && scored.length ? ' winner-row' : '');
     const exact = s.deviation === 0;
+    const rank = medals[idx] || (idx + 1) + '.';
+    const devText = s.deviation === Infinity ? '– keine Antwort' : 'Abweichung ' + s.deviation;
+    const winnerTag = idx === 0 && scored.length ? ' • 🏆 am nächsten dran!' : '';
     div.innerHTML = `
-      <div class="reveal-player" style="color:${s.color}">${escapeHtml(s.name)}</div>
+      <div class="reveal-player" style="color:${s.color}">${rank} ${escapeHtml(s.name)}</div>
       <div>
-        <div style="font-weight:700;color:var(--text)">Tipp: ${escapeHtml(String(s.answer))}</div>
-        <div class="reveal-deviation ${exact ? 'exact' : ''}">${s.deviation === Infinity ? '–' : 'Abweichung ' + s.deviation}</div>
+        <div style="font-weight:700;color:var(--text)">Tipp: ${escapeHtml(String(s.answer ?? '–'))}</div>
+        <div class="reveal-deviation ${exact ? 'exact' : ''}">${devText}${winnerTag}</div>
       </div>
     `;
     list.appendChild(div);
@@ -940,6 +999,7 @@ function openOwnShowdownInput() {
   const me = engine.players.find(p => p.id === netMyId);
   if (!me || (me.status !== 'ACTIVE' && me.status !== 'ALL_IN')) return false;
   if (engine.showdownInputs[netMyId] !== undefined) return false;
+  inputPurpose = 'showdown';
   currentActivePlayerId = netMyId;
   openInputPanel();
   return true;
@@ -998,7 +1058,7 @@ function handleNetMessage(data, conn) {
       engine.setShowdownInput(data.playerId, data.answer);
       saveState();
       broadcastState();
-      if (allShowdownAnswered()) onlineReveal();
+      if (engine.phase === PHASES.SHOWDOWN_INPUT && allShowdownAnswered()) onlineReveal();
       else renderGame();
     } else if (data.type === 'next-round') {
       hostAdvanceRound();
