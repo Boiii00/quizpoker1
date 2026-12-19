@@ -1236,6 +1236,75 @@ body::after {
   #screen-game .answer-progress { width: 64px; flex-shrink: 0; }
 }
 
+/* ============================================================
+   ECHTER POKERTISCH: Filz-Oval mit Holzrail & Goldkante,
+   auf dem Spieler, Frage und Hinweise wie auf einem
+   Casino-Tisch sitzen. Rein dekorativ (Layout bleibt).
+   ============================================================ */
+#screen-game { position: relative; isolation: isolate; }
+#screen-game::before {
+  content: ""; position: absolute; z-index: -1;
+  left: 50%; top: 10%;
+  transform: translateX(-50%);
+  width: min(98%, 1080px); height: 68%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, transparent 57%, rgba(255,255,255,0.08) 57.8%, transparent 59%),
+    radial-gradient(ellipse 62% 58% at 50% 42%, rgba(255, 240, 180, 0.16), transparent 62%),
+    radial-gradient(ellipse at center, #1a7d4b 0%, #0d6039 48%, #07402a 78%, #052e1e 100%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.022) 0 1px, transparent 1px 3px);
+  background-color: #052e1e;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 215, 0, 0.30),
+    inset 0 0 0 5px rgba(0,0,0,0.20),
+    inset 0 14px 34px rgba(255,255,255,0.07),
+    inset 0 -20px 46px rgba(0,0,0,0.55),
+    0 0 0 13px #3a2312,
+    0 0 0 15px rgba(212, 160, 60, 0.65),
+    0 0 0 19px #241305,
+    0 28px 70px rgba(0,0,0,0.78);
+  pointer-events: none;
+}
+#screen-game::after {
+  content: "♠";
+  position: absolute; z-index: -1;
+  left: 50%; top: 44%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(120px, 22vw, 210px); line-height: 1;
+  color: rgba(255, 215, 0, 0.07);
+  text-shadow: 0 0 50px rgba(255,215,0,0.06);
+  pointer-events: none;
+}
+/* Altes Sitz-Oval ausblenden (der große Tisch ersetzt es) */
+#screen-game .table::before { display: none; }
+#screen-game .table-center { background: transparent; }
+
+/* Kopfzeile & Aktionsleiste wie Casino-Holzpaneele */
+#screen-game .game-header {
+  background: linear-gradient(180deg, rgba(46, 28, 12, 0.92), rgba(22, 12, 5, 0.94));
+  border-bottom: 3px solid rgba(212, 160, 60, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.15), 0 6px 22px rgba(0,0,0,0.5);
+}
+#screen-game .action-bar {
+  background: linear-gradient(180deg, rgba(36, 20, 7, 0.95), rgba(16, 8, 3, 0.97));
+  border-top: 3px solid rgba(212, 160, 60, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.10), 0 -8px 30px rgba(0,0,0,0.55);
+}
+
+/* Spieler sitzen an der Tischkante: weicher Schatten unter den Markern */
+#screen-game .seat-avatar { box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -6px 12px rgba(0,0,0,0.22), 0 10px 18px rgba(0,0,0,0.55); }
+#screen-game .player-seat.active-turn .seat-avatar { box-shadow: 0 0 0 2px rgba(255,215,0,0.4), 0 0 26px rgba(255,215,0,0.5), 0 12px 20px rgba(0,0,0,0.55); }
+
+/* Tischgröße je nach Gerät feinjustieren */
+@media (max-width: 600px) {
+  #screen-game::before { top: 11.5%; height: 63%; width: 96%; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #screen-game::before { top: 12%; height: 66%; width: min(97%, 980px); }
+  #screen-game::after { top: 46%; font-size: 110px; }
+}
+
 /* Hinweis-Kacheln wachsen mit dem Text (statt abzuschneiden) */
 .hints-container { flex-wrap: wrap; align-items: stretch; }
 .hint-slot {
