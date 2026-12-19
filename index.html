@@ -90,6 +90,41 @@
         </div>
       </div>
 
+      <!-- ========== ONLINE-LOBBY ========== -->
+      <div class="setup-card online-card">
+        <h3>Online-Lobby</h3>
+        <div id="lobby-entry">
+          <label class="row">
+            <span>Dein Name</span>
+            <input type="text" id="lobby-name" class="lobby-input" maxlength="12" placeholder="Name" autocomplete="off">
+          </label>
+          <div class="lobby-actions">
+            <button id="btn-create-lobby" class="btn btn-primary">Lobby erstellen (Host)</button>
+          </div>
+          <div class="lobby-actions">
+            <input type="text" id="lobby-code" class="lobby-input lobby-code-input" maxlength="6" placeholder="CODE" autocomplete="off">
+            <button id="btn-join-lobby" class="btn btn-ghost">Beitreten</button>
+          </div>
+          <p class="hint">Host erstellt eine Lobby und schickt den Einladungslink. Gäste öffnen den Link, geben ihren Namen ein und spielen auf ihrem eigenen Gerät mit.</p>
+        </div>
+        <div id="lobby-room" class="hidden">
+          <p class="lobby-code-line">Lobby-Code: <strong id="lobby-code-display">–</strong></p>
+          <label class="row">
+            <span>Einladungslink</span>
+            <input type="text" id="lobby-link" class="lobby-input" readonly>
+          </label>
+          <div class="lobby-actions">
+            <button id="btn-copy-link" class="btn btn-ghost">Link kopieren</button>
+          </div>
+          <div id="lobby-players" class="lobby-players"></div>
+          <p id="lobby-status" class="hint"></p>
+          <div class="lobby-actions column">
+            <button id="btn-host-start" class="btn btn-primary hidden">Spiel starten</button>
+            <button id="btn-leave-lobby" class="btn btn-ghost">Lobby verlassen</button>
+          </div>
+        </div>
+      </div>
+
       <div class="setup-footer">
         <button id="btn-start-game" class="btn btn-start">Spiel starten</button>
       </div>
@@ -245,7 +280,9 @@
     </div>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
   <script src="js/engine.js"></script>
+  <script src="js/net.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>

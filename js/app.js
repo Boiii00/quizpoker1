@@ -18,6 +18,12 @@ let wakeLock = null;
 let currentActivePlayerId = null;
 let showdownActive = false;
 
+/* ---------- Online-Modus (Host = autoritativ, Gast = Mirror) ---------- */
+let netMode = null; // null | 'host' | 'guest'
+let netMyId = null; // eigene Spieler-ID in der Host-Engine
+let lobbyPlayers = []; // Gast-Spiegel der Lobbyliste
+let myLobbyName = '';
+
 // --- Debug-Modus ---
 let debug = false;
 if (localStorage.getItem('quizpoker_debug') === 'true') debug = true;
@@ -250,6 +256,7 @@ $('btn-reset-used').onclick = () => {
   alert('Fragen-Verlauf zurückgesetzt.');
 };
 $('btn-quit-setup').onclick = () => {
+  if (netMode) return leaveLobby();
   releaseWakeLock();
   // engine NICHT auf null setzen: renderSetup() braucht die Spielerliste
   if (engine) engine.phase = PHASES.IDLE;
@@ -356,7 +363,14 @@ function renderGame() {
   $('game-message').textContent = engine.message || '';
 
   // Showdown / Fold-End states
-  if (engine.phase === 'SHOWDOWN_INPUT') {
+  if (netMode) {
+    // Online: jeder gibt nur die eigene Antwort ein (kein Privacy-Gate nötig)
+    if (engine.phase === 'SHOWDOWN_INPUT') {
+      openOwnShowdownInput();
+    } else if (engine.phase === 'ROUND_END' && !$('showdown-reveal').classList.contains('active')) {
+      showFoldResult();
+    }
+  } else if (engine.phase === 'SHOWDOWN_INPUT') {
     if (!showdownActive && !$('privacy-gate').classList.contains('active') && !$('input-panel').classList.contains('active')) {
       startShowdown();
     }
@@ -408,6 +422,14 @@ function updatePotDisplay() {
 function updateActionButtons() {
   const p = engine.currentPlayerIndex >= 0 ? engine.players[engine.currentPlayerIndex] : null;
   if (!p) {
+    $('btn-fold').disabled = true;
+    $('btn-check-call').disabled = true;
+    $('btn-raise').disabled = true;
+    $('btn-allin').disabled = true;
+    return;
+  }
+  // Online: Buttons nur für den Spieler aktivieren, der am Zug ist
+  if (netMode && p.id !== netMyId) {
     $('btn-fold').disabled = true;
     $('btn-check-call').disabled = true;
     $('btn-raise').disabled = true;
@@ -481,6 +503,10 @@ function initRaiseSlider() {
 
 function act(action, amount = 0) {
   $('raise-overlay').classList.add('hidden');
+  if (netMode === 'guest') {
+    net.sendToHost({ type: 'action', playerId: netMyId, action, amount });
+    return;
+  }
   const res = engine.playerAction(currentActivePlayerId, action, amount);
   if (!res.ok) {
     audio.error();
@@ -493,10 +519,12 @@ function act(action, amount = 0) {
   if (engine.phase === 'SHOWDOWN_INPUT') {
     startShowdown();
   }
+  if (netMode === 'host') broadcastState();
 }
 
 /* ---------- Showdown Flow ---------- */
 function startShowdown() {
+  if (netMode) { openOwnShowdownInput(); return; }
   if (showdownActive) return;
   const next = findFirstShowdownPlayer();
   logDebug('Showdown beginnt', 'Nächster Spieler:', next ? next.name : 'keiner');
@@ -587,6 +615,27 @@ function openInputPanel() {
 }
 
 function submitInput(answer) {
+  if (netMode === 'guest') {
+    net.sendToHost({ type: 'answer', playerId: netMyId, answer });
+    engine.showdownInputs[netMyId] = answer;
+    audio.chip();
+    $('input-panel').classList.remove('active');
+    $('game-message').textContent = 'Antwort gesendet – warte auf die anderen…';
+    return;
+  }
+  if (netMode === 'host') {
+    engine.setShowdownInput(netMyId, answer);
+    audio.chip();
+    saveState();
+    $('input-panel').classList.remove('active');
+    broadcastState();
+    if (allShowdownAnswered()) {
+      onlineReveal();
+    } else {
+      renderGame();
+    }
+    return;
+  }
   engine.setShowdownInput(currentActivePlayerId, answer);
   audio.chip();
   saveState();
@@ -602,13 +651,13 @@ function submitInput(answer) {
 }
 
 /* ---------- Reveal ---------- */
-function showReveal() {
+function showReveal(alreadyRevealed = false) {
   logDebug('Showdown Enthüllung beginnt');
   const q = engine.question;
   if (!q) return;
 
-  // Erst Auswertung berechnen
-  engine.revealAnswers();
+  // Erst Auswertung berechnen (online hat der Host das schon getan)
+  if (!alreadyRevealed) engine.revealAnswers();
 
   $('showdown-reveal').classList.add('active');
   const correct = q.type === 'estimate'
@@ -711,17 +760,29 @@ function showFoldResult() {
 function finishRound() {
   $('showdown-reveal').classList.remove('active');
   showdownActive = false;
+
+  if (netMode === 'guest') {
+    net.sendToHost({ type: 'next-round' });
+    $('game-message').textContent = 'Warte, bis der Host die nächste Runde startet…';
+    return;
+  }
+
   engine.endRound();
   saveState();
 
   if (engine.isGameOver()) {
+    if (netMode === 'host') broadcastState({ gameOver: true });
     showGameOver();
     return;
   }
 
   const busted = engine.players.filter(p => p.status === 'BUSTED');
   if (busted.length > 0 && engine.config.rebuy) {
-    if (confirm('Einige Spieler sind raus. Rebuy erlauben?')) {
+    if (netMode === 'host') {
+      // Online kein confirm(): Host kauft alle Busteds automatisch neu ein
+      busted.forEach(p => engine.rebuyPlayer(p.id));
+      saveState();
+    } else if (confirm('Einige Spieler sind raus. Rebuy erlauben?')) {
       busted.forEach(p => engine.rebuyPlayer(p.id));
       saveState();
     }
@@ -730,6 +791,7 @@ function finishRound() {
   engine.nextRound();
   engine.setQuestion(pickQuestion());
   renderGame();
+  if (netMode === 'host') broadcastState({ toScreen: 'game' });
 }
 
 /* ---------- Game Over ---------- */
@@ -755,15 +817,18 @@ function showGameOver() {
 }
 
 $('btn-new-game').onclick = () => {
+  if (netMode === 'guest') { net.sendToHost({ type: 'new-game' }); return; }
   if (engine && engine.players.length >= 2) {
     engine.startNewGame();
     engine.setQuestion(pickQuestion());
     showScreen('game');
     renderGame();
+    if (netMode === 'host') broadcastState({ toScreen: 'game' });
   }
 };
 
 $('btn-setup').onclick = () => {
+  if (netMode) return leaveLobby();
   releaseWakeLock();
   showScreen('setup');
   renderSetup();
@@ -794,8 +859,278 @@ function loadSavedGame() {
   }
 }
 
+/* ============================================================
+   Online-Lobby (PeerJS/WebRTC) – Host führt, Gäste empfangen
+   ============================================================ */
+function lobbyMsg(t) { const el = $('lobby-status'); if (el) el.textContent = t || ''; }
+function lobbyList() { return engine ? engine.players.map(p => ({ id: p.id, name: p.name, color: p.color, avatar: p.avatar })) : []; }
+
+function updateLobbyUI() {
+  const list = $('lobby-players');
+  if (!list) return;
+  const ps = netMode === 'host' ? lobbyList() : lobbyPlayers;
+  list.innerHTML = '';
+  ps.forEach((p, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'lobby-player-chip' + (netMode === 'host' && i === 0 ? ' host' : '');
+    chip.innerHTML = `<span class="lobby-player-avatar" style="background:${p.color}">${p.avatar}</span>${escapeHtml(p.name)}`;
+    list.appendChild(chip);
+  });
+  const startBtn = $('btn-host-start');
+  if (startBtn) {
+    startBtn.classList.toggle('hidden', netMode !== 'host');
+    startBtn.disabled = ps.length < 2;
+    startBtn.textContent = ps.length < 2 ? 'Spiel starten (ab 2 Spieler)' : 'Spiel starten (' + ps.length + ' Spieler)';
+  }
+}
+
+function setOnlineLobbyUI(on) {
+  $('app').classList.toggle('online-lobby', on);
+  $('lobby-entry').classList.toggle('hidden', on);
+  $('lobby-room').classList.toggle('hidden', !on);
+  if (on) updateLobbyUI();
+}
+
+function genRoomCode() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+function sanitizeStateFor(playerId) {
+  const st = JSON.parse(JSON.stringify(engine.getState()));
+  const revealed = st.phase === PHASES.SHOWDOWN_REVEAL || st.phase === PHASES.ROUND_END;
+  if (st.question && !revealed) delete st.question.answer;
+  if (!revealed) {
+    const inp = st.showdownInputs || {};
+    st.showdownInputs = inp[playerId] !== undefined ? { [playerId]: inp[playerId] } : {};
+    st.players.forEach(p => { p.deviation = null; p.answer = null; });
+  }
+  return st;
+}
+
+function broadcastState(extra = {}) {
+  if (netMode !== 'host') return;
+  net.conns.forEach((conn) => {
+    net.sendTo(conn, { type: 'state', state: sanitizeStateFor(conn.playerId), ...extra });
+  });
+}
+
+function broadcastLobby() {
+  if (netMode !== 'host') return;
+  net.broadcast({ type: 'lobby', players: lobbyList() });
+}
+
+function allShowdownAnswered() {
+  const ps = engine.players.filter(p => p.status === 'ACTIVE' || p.status === 'ALL_IN');
+  return ps.length > 0 && ps.every(p => engine.showdownInputs[p.id] !== undefined);
+}
+
+function onlineReveal() {
+  engine.revealAnswers();
+  saveState();
+  broadcastState();
+  showReveal(true); // Button führt wie lokal weiter zur Auszahlung (renderPayout)
+}
+
+function openOwnShowdownInput() {
+  if (!netMode || !engine || engine.phase !== PHASES.SHOWDOWN_INPUT) return false;
+  if ($('input-panel').classList.contains('active') || $('showdown-reveal').classList.contains('active')) return true;
+  const me = engine.players.find(p => p.id === netMyId);
+  if (!me || (me.status !== 'ACTIVE' && me.status !== 'ALL_IN')) return false;
+  if (engine.showdownInputs[netMyId] !== undefined) return false;
+  currentActivePlayerId = netMyId;
+  openInputPanel();
+  return true;
+}
+
+function hostAdvanceRound() {
+  if (netMode !== 'host') return;
+  if (engine.phase === PHASES.PRE_FLOP) return; // schon weiter (doppelter Klick eines Gasts)
+  finishRound();
+}
+
+function hostNewGame() {
+  if (netMode !== 'host') return;
+  engine.startNewGame();
+  engine.setQuestion(pickQuestion());
+  showScreen('game');
+  renderGame();
+  broadcastState({ toScreen: 'game' });
+}
+
+function applyRemoteState(data) {
+  const st = data.state;
+  if (!st) return;
+  engine.loadState(st);
+  if (st.question && st.question.id) usedIds.add(st.question.id);
+  if (data.gameOver) { showGameOver(); return; }
+  showScreen('game');
+  renderGame();
+  if (engine.phase === PHASES.SHOWDOWN_REVEAL) {
+    showReveal(true); // Button führt wie lokal weiter zur Auszahlung (renderPayout)
+  }
+}
+
+function handleNetMessage(data, conn) {
+  if (!data || !data.type) return;
+
+  if (netMode === 'host') {
+    if (data.type === 'join') {
+      if (engine.players.length >= 8) { net.sendTo(conn, { type: 'error', msg: 'Lobby ist voll (max. 8 Spieler).' }); return; }
+      const idx = engine.players.length;
+      const name = String(data.name || 'Spieler').trim().slice(0, 12) || 'Spieler';
+      engine.addPlayer({ name, color: COLORS[idx % COLORS.length], avatar: AVATARS[idx % AVATARS.length] });
+      const p = engine.players[engine.players.length - 1];
+      conn.playerId = p.id;
+      net.sendTo(conn, { type: 'welcome', playerId: p.id, players: lobbyList() });
+      broadcastLobby();
+      updateLobbyUI();
+      lobbyMsg(engine.players.length + ' Spieler in der Lobby.');
+    } else if (data.type === 'action') {
+      const res = engine.playerAction(data.playerId, data.action, data.amount || 0);
+      if (!res.ok) { net.sendTo(conn, { type: 'notice', msg: res.error || 'Aktion nicht möglich' }); return; }
+      saveState();
+      renderGame();
+      broadcastState();
+    } else if (data.type === 'answer') {
+      engine.setShowdownInput(data.playerId, data.answer);
+      saveState();
+      broadcastState();
+      if (allShowdownAnswered()) onlineReveal();
+      else renderGame();
+    } else if (data.type === 'next-round') {
+      hostAdvanceRound();
+    } else if (data.type === 'new-game') {
+      hostNewGame();
+    }
+    return;
+  }
+
+  if (netMode === 'guest') {
+    if (data.type === 'welcome') {
+      netMyId = data.playerId;
+      lobbyPlayers = data.players || [];
+      updateLobbyUI();
+      lobbyMsg('Du bist dabei als ' + myLobbyName + ' – warte, bis der Host startet.');
+    } else if (data.type === 'lobby') {
+      lobbyPlayers = data.players || [];
+      updateLobbyUI();
+    } else if (data.type === 'state') {
+      applyRemoteState(data);
+    } else if (data.type === 'notice') {
+      audio.error();
+      $('game-message').textContent = data.msg || '';
+    } else if (data.type === 'error') {
+      lobbyMsg(data.msg || 'Fehler');
+    }
+  }
+}
+
+function leaveLobby() {
+  netMode = null; netMyId = null; lobbyPlayers = [];
+  try { net.destroy(); } catch (e) { /* ignorieren */ }
+  try { storage.clearState(); } catch (e) { /* ignorieren */ }
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignorieren */ }
+  location.reload();
+}
+
+$('btn-create-lobby').onclick = () => {
+  if (typeof Peer === 'undefined') return lobbyMsg('Online-Modul wird noch geladen – bitte kurz warten oder Seite neu laden (Internet nötig).');
+  myLobbyName = ($('lobby-name').value.trim().slice(0, 12)) || 'Host';
+  const code = genRoomCode();
+  netMode = 'host';
+  engine = new QuizPokerEngine();
+  engine.addPlayer({ name: myLobbyName, color: COLORS[0], avatar: AVATARS[0] });
+  netMyId = engine.players[0].id;
+  $('lobby-code-display').textContent = code;
+  const link = location.origin && location.origin !== 'null'
+    ? location.origin + location.pathname + '?room=' + code
+    : location.href.split('?')[0] + '?room=' + code;
+  $('lobby-link').value = link;
+  try { history.replaceState(null, '', '?room=' + code); } catch (e) { /* ignorieren */ }
+  setOnlineLobbyUI(true);
+  lobbyMsg('Verbinde mit dem Lobby-Server…');
+  requestWakeLock();
+  net.initHost(code,
+    () => lobbyMsg('Lobby offen – schicke den Einladungslink an deine Freunde.'),
+    () => lobbyMsg('Lobby konnte nicht erstellt werden (Internet nötig?).'));
+};
+
+$('btn-join-lobby').onclick = () => {
+  if (typeof Peer === 'undefined') return lobbyMsg('Online-Modul wird noch geladen – bitte kurz warten oder Seite neu laden (Internet nötig).');
+  const code = (($('lobby-code').value.trim()) || (new URLSearchParams(location.search).get('room') || '')).toUpperCase();
+  if (!code) return lobbyMsg('Bitte einen Lobby-Code eingeben oder Einladungslink öffnen.');
+  myLobbyName = ($('lobby-name').value.trim().slice(0, 12)) || 'Spieler';
+  netMode = 'guest';
+  $('lobby-code-display').textContent = code;
+  setOnlineLobbyUI(true);
+  lobbyMsg('Verbinde mit Lobby ' + code + '…');
+  requestWakeLock();
+  net.connectToHost(code,
+    () => { net.sendToHost({ type: 'join', name: myLobbyName }); lobbyMsg('Verbunden – warte auf den Host…'); },
+    () => lobbyMsg('Lobby nicht gefunden. Code prüfen oder Host um einen neuen Link bitten.'));
+};
+
+$('btn-copy-link').onclick = async () => {
+  const v = $('lobby-link').value;
+  if (!v) return;
+  try { await navigator.clipboard.writeText(v); }
+  catch (e) { $('lobby-link').select(); document.execCommand('copy'); }
+  lobbyMsg('Link kopiert ✓ – jetzt an Freunde schicken.');
+};
+
+$('btn-leave-lobby').onclick = leaveLobby;
+
+$('btn-host-start').onclick = async () => {
+  if (netMode !== 'host') return;
+  if (!engine || engine.players.length < 2) return alert('Mindestens 2 Spieler warten – erst Gäste einladen.');
+  enterFullscreen();
+  if (!questions.length) {
+    try { const res = await fetch('data/questions.json'); questions = await res.json(); } catch (e) { /* unten abgefangen */ }
+  }
+  if (!questions.length) return alert('Fragen konnten nicht geladen werden. Bitte Verbindung prüfen.');
+  const cfg = collectConfig();
+  if (cfg.categories.length === 0) return alert('Wähle mindestens eine Kategorie.');
+  settings = storage.loadSettings();
+  audio.mute(settings.muted);
+  $('btn-mute').textContent = settings.muted ? '🔇' : '🔊';
+  engine.setConfig(cfg);
+  engine.phase = PHASES.PRE_FLOP;
+  engine.message = 'Vor dem Flop';
+  engine.startNewGame();
+  engine.setQuestion(pickQuestion());
+  showScreen('game');
+  renderGame();
+  broadcastState({ toScreen: 'game' });
+};
+
+// Nachrichten + Verbindungs-Events verdrahten
+net.onMessage = (data, conn) => handleNetMessage(data, conn);
+net.onDisconnect = (conn) => {
+  if (netMode === 'host') {
+    const pid = conn.playerId;
+    if (engine && engine.phase === PHASES.IDLE && pid) {
+      const i = engine.players.findIndex(p => p.id === pid);
+      if (i >= 0) { engine.removePlayer(i); broadcastLobby(); updateLobbyUI(); }
+    }
+    lobbyMsg('Ein Spieler hat die Verbindung verloren.');
+  } else if (netMode === 'guest') {
+    lobbyMsg('Verbindung zum Host getrennt.');
+  }
+};
+
 /* ---------- Init ---------- */
 window.addEventListener('DOMContentLoaded', async () => {
+  // Einladungslink ?room=CODE vorbefüllen
+  const roomParam = new URLSearchParams(location.search).get('room');
+  if (roomParam) {
+    const codeEl = $('lobby-code');
+    if (codeEl) codeEl.value = roomParam.toUpperCase();
+    lobbyMsg('Lobby-Code übernommen – Namen eingeben und auf „Beitreten" tippen.');
+  }
+
   // Engine zuerst synchron initialisieren (Buttons sind schon klickbar,
   // bevor der Fragen-Fetch fertig ist – sonst "engine is null" beim Start)
   const restored = loadSavedGame();

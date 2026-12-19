@@ -825,6 +825,38 @@ body::after {
 .leaderboard-item:first-child .leaderboard-name,
 .leaderboard-item:first-child .leaderboard-rank { color: var(--gold); }
 
+/* ---------- Online-Lobby ---------- */
+.online-card { width: 100%; max-width: 620px; margin: 1rem auto 0; }
+@media (min-width: 768px) { .online-card { max-width: 920px; } }
+@media (min-width: 1024px) { .online-card { max-width: 1200px; } }
+#app.online-lobby .setup-grid, #app.online-lobby .setup-footer { display: none !important; }
+#app.online-lobby .online-card { margin: auto; }
+.lobby-input {
+  background: rgba(10,10,10,0.6); border: 1px solid var(--border-dim); color: var(--text);
+  padding: 0.55rem 0.8rem; border-radius: 8px; flex: 1; min-width: 0;
+  font-family: 'Rajdhani', sans-serif; font-size: 1rem;
+}
+.lobby-input:focus { outline: none; border-color: var(--gold); }
+.lobby-code-input { text-transform: uppercase; letter-spacing: 2px; text-align: center; font-weight: 800; }
+.lobby-actions { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; }
+.lobby-actions .btn { flex: 1; padding: 0.7rem 0.6rem; }
+.lobby-actions.column { flex-direction: column; }
+.lobby-code-line { color: var(--text-dim); margin: 0 0 0.8rem; }
+.lobby-code-line strong { color: var(--gold); letter-spacing: 3px; font-size: 1.25rem; }
+.lobby-players { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+.lobby-player-chip {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border-dim);
+  border-radius: 999px; padding: 0.28rem 0.85rem 0.28rem 0.38rem; font-weight: 700;
+  animation: fadeUp 350ms ease both;
+}
+.lobby-player-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.95rem; flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 6px rgba(0,0,0,0.4);
+}
+.lobby-player-chip.host::after { content: "Host"; font-size: 0.62rem; letter-spacing: 1px; color: var(--gold); border: 1px solid rgba(255,215,0,0.4); border-radius: 99px; padding: 1px 6px; margin-left: 2px; }
+
 /* Eingabe-Gruppen: umbrechbar statt überlaufend (.hidden gewinnt weiterhin per !important) */
 #input-estimate { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; }
 #input-mc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
