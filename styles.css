@@ -2284,3 +2284,56 @@ body { -webkit-touch-callout: none; }
 @media (max-width: 600px) { .hero-chip { width: 36px; height: 36px; font-size: 1.05rem; } }
 /* Ticker pausiert bei Hover */
 .ticker-track:hover { animation-play-state: paused; }
+
+/* ============================================================
+   Casino-Spielereien: anklickbare Chips, Chip-Regen,
+   schwebende Kartenfarben, goldene Runde, High-Roller.
+   ============================================================ */
+.clickable-chip { pointer-events: auto; cursor: pointer; }
+.corner-chip.edge-left { left: 16px; top: 44%; bottom: auto; }
+.corner-chip.edge-right { right: 16px; top: 56%; bottom: auto; left: auto; }
+.corner-chip.chip-purple { background: radial-gradient(circle at 38% 32%, #c07dff, #6d28c9 72%); }
+.corner-chip.chip-red { background: radial-gradient(circle at 38% 32%, #ff7a6b, #b32418 72%); }
+
+.falling-chip {
+  position: fixed; top: -30px; z-index: 290; pointer-events: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px dashed rgba(255,255,255,0.85);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+  animation: chipFall linear forwards;
+}
+@keyframes chipFall { to { transform: translateY(108vh) rotate(560deg); } }
+
+.float-suit {
+  position: fixed; bottom: -40px; z-index: 250; pointer-events: none;
+  color: rgba(255,215,0,0.75); font-size: 1.7rem;
+  text-shadow: 0 0 14px rgba(255,215,0,0.5);
+  animation: suitFloatUp 5s ease-out forwards;
+}
+@keyframes suitFloatUp { to { transform: translateY(-112vh) rotate(50deg); opacity: 0; } }
+
+.chip-pop {
+  position: fixed; z-index: 320; pointer-events: none;
+  transform: translate(-50%, -50%);
+  font-weight: 900; font-size: 1.15rem; color: #ffe98a;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.65), 0 0 16px rgba(255,215,0,0.5);
+  animation: popRise 0.95s ease-out forwards;
+}
+@keyframes popRise { to { transform: translate(-50%, -190%); opacity: 0; } }
+
+/* Goldene Runde: Fragenkarte leuchtet extra */
+#screen-game .question-card.golden-round {
+  border-color: #ffe98a;
+  animation: goldRoundGlow 1.15s ease-in-out infinite;
+}
+@keyframes goldRoundGlow {
+  0%,100% { box-shadow: 0 18px 44px rgba(0,0,0,0.55), 0 0 22px rgba(255,215,0,0.45); }
+  50% { box-shadow: 0 18px 44px rgba(0,0,0,0.55), 0 0 48px rgba(255,215,0,0.8); }
+}
+
+/* High-Roller-Modus (5x Logo klicken): sattere Farben + Glow */
+body.highroller #screen-setup, body.highroller #screen-game { filter: saturate(1.3) brightness(1.07); }
+#screen-setup, #screen-game { transition: filter 600ms ease; }
+
+/* Easter-Egg-Toast über der Aktionsleiste */
+#egg-toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 410; }

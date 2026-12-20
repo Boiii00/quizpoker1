@@ -157,8 +157,10 @@
         <button id="btn-start-game" class="btn btn-start">Spiel starten</button>
       </div>
 
-      <div class="corner-chip chip-gold" aria-hidden="true">100</div>
-      <div class="corner-chip chip-teal" aria-hidden="true">50</div>
+      <div class="corner-chip clickable-chip chip-gold" data-value="100" aria-hidden="true">100</div>
+      <div class="corner-chip clickable-chip chip-teal" data-value="50" aria-hidden="true">50</div>
+      <div class="corner-chip clickable-chip chip-purple edge-left" data-value="500" aria-hidden="true">500</div>
+      <div class="corner-chip clickable-chip chip-red edge-right" data-value="25" aria-hidden="true">25</div>
     </section>
 
     <!-- ========== GAME ========== -->
@@ -255,8 +257,10 @@
         </div>
       </div>
 
-      <div class="corner-chip chip-gold" aria-hidden="true">100</div>
-      <div class="corner-chip chip-teal" aria-hidden="true">50</div>
+      <div class="corner-chip clickable-chip chip-gold" data-value="100" aria-hidden="true">100</div>
+      <div class="corner-chip clickable-chip chip-teal" data-value="50" aria-hidden="true">50</div>
+      <div class="corner-chip clickable-chip chip-purple edge-left" data-value="500" aria-hidden="true">500</div>
+      <div class="corner-chip clickable-chip chip-red edge-right" data-value="25" aria-hidden="true">25</div>
 
       <div id="away-overlay" class="away-overlay hidden">
         <div class="away-title">⏸️ Pause</div>
@@ -332,6 +336,8 @@
         </div>
       </div>
     </section>
+
+    <div id="egg-toast" class="copy-toast egg-toast" aria-hidden="true"></div>
 
     <!-- ========== NAME BEARBEITEN ========== -->
     <div id="name-modal" class="modal hidden">
