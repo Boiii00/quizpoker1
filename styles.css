@@ -2017,3 +2017,20 @@ body { font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; f
 #screen-setup .setup-card h3::after { content: " ♠"; color: rgba(212,160,60,0.6); font-size: 0.8em; }
 /* Deko-Chips in den unteren Ecken (wie im Spiel) */
 #screen-setup .corner-chip { bottom: 104px; }
+
+/* Kopierschutz: Textauswahl & Langdruck deaktiviert (Eingabefelder ausgenommen) */
+* { -webkit-user-select: none; user-select: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+img { -webkit-user-drag: none; }
+body { -webkit-touch-callout: none; }
+.copy-toast {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 16px); z-index: 400;
+  background: linear-gradient(165deg, #141a24, #0b0f16);
+  border: 1px solid rgba(212,175,55,0.55); border-radius: 999px;
+  color: #f3e9c8; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.3px;
+  padding: 0.55rem 1.1rem; box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+  opacity: 0; pointer-events: none; transition: opacity 220ms ease, transform 220ms ease;
+  max-width: 92vw; text-align: center;
+}
+.copy-toast.show { opacity: 1; transform: translate(-50%, 0); }
