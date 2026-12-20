@@ -2508,3 +2508,140 @@ body.highroller #screen-setup, body.highroller #screen-game { filter: saturate(1
 .slot-panel-lights span:nth-child(3) { background: #3ddcff; color: #3ddcff; animation-delay: 0.9s; }
 @keyframes panelBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 .slot-result { color: #9be8ff; text-shadow: 0 0 10px rgba(0,200,255,0.5); }
+
+/* ============================================================
+   Verbesserte Slot-Maschine auf der Startseite
+   ============================================================ */
+#screen-setup .slot-machine {
+  width: 100%; max-width: 620px; margin: 0 auto 1rem;
+  padding: 0.65rem 0.85rem 0.6rem;
+}
+#screen-setup .slot-body { display: flex; gap: 0.8rem; align-items: stretch; }
+#screen-setup .slot-screen { flex: 1 1 auto; min-width: 0; }
+#screen-setup .slot-side { flex: 0 0 42%; display: flex; flex-direction: column; gap: 0.45rem; justify-content: center; min-width: 0; }
+#screen-setup .btn-slot { margin-top: 0; padding: 0.55rem 0.8rem; font-size: 0.9rem; }
+#screen-setup .slot-paytable {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.15rem 0.5rem;
+  font-size: 0.62rem; color: #9fb4c8; letter-spacing: 0.4px;
+}
+#screen-setup .slot-paytable b { color: #ffd76a; font-weight: 800; }
+#screen-setup .slot-panel-lights { justify-content: flex-start; gap: 0.5rem; margin-top: 0; }
+#screen-setup .slot-panel-lights span { width: 9px; height: 9px; }
+#screen-setup .slot-panel-lights span:nth-child(4) { background: #7dffb0; color: #7dffb0; animation-delay: 0.2s; }
+#screen-setup .slot-panel-lights span:nth-child(5) { background: #b366ff; color: #b366ff; animation-delay: 0.65s; }
+#screen-setup .slot-reels { align-items: center; gap: 0.45rem; }
+#screen-setup .slot-reel { width: 56px; height: 66px; font-size: 2rem; }
+/* Gewinnlinie zwischen den Walzen */
+.slot-winline {
+  position: absolute; left: 8%; right: 8%; top: 50%; height: 2px; z-index: 2;
+  background: linear-gradient(90deg, transparent, rgba(255,215,0,0.9), transparent);
+  box-shadow: 0 0 10px rgba(255,215,0,0.8);
+  opacity: 0; pointer-events: none;
+}
+.slot-machine.win .slot-winline { opacity: 1; animation: winlinePulse 0.8s ease-in-out infinite alternate; }
+@keyframes winlinePulse { from { opacity: 0.5; } to { opacity: 1; } }
+/* Drehende Walzen: Unschärfe + Zittern */
+.slot-reel.spinning { filter: blur(1.2px); animation: reelShake 0.12s linear infinite; }
+@keyframes reelShake { 0%,100% { transform: translateY(-1px); } 50% { transform: translateY(1px); } }
+.slot-machine.spinning { animation: machineShake 0.16s linear infinite; }
+@keyframes machineShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
+/* Mega-Gewinn (777): extra Leuchten */
+.slot-reel.slot-win.mega {
+  color: #ffd76a;
+  text-shadow: 0 0 16px rgba(255,215,0,0.95), 0 0 34px rgba(255,47,179,0.6);
+  animation: megaPulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes megaPulse { from { box-shadow: inset 0 0 0 2px rgba(20,24,40,0.25), 0 0 14px rgba(255,215,0,0.5); } to { box-shadow: inset 0 0 0 2px rgba(20,24,40,0.25), 0 0 30px rgba(255,215,0,0.95); } }
+
+@media (min-width: 768px) { #screen-setup .slot-machine { max-width: 920px; } #screen-setup .slot-side { flex-basis: 34%; } }
+@media (min-width: 1024px) { #screen-setup .slot-machine { max-width: 1200px; } }
+/* Handy: kompakt, damit weiterhin alles ohne Scrollen passt */
+@media (max-width: 600px) {
+  #screen-setup .slot-machine { padding: 0.45rem 0.6rem 0.4rem; margin-bottom: 0.6rem; }
+  #screen-setup .slot-marquee { margin-bottom: 0.35rem; }
+  #screen-setup .slot-sign { font-size: 0.85rem; letter-spacing: 2px; }
+  #screen-setup .slot-body { gap: 0.5rem; }
+  #screen-setup .slot-reel { width: 40px; height: 48px; font-size: 1.4rem; }
+  #screen-setup .slot-screen { padding: 0.4rem 0.35rem 0.3rem; }
+  #screen-setup .slot-result { font-size: 0.68rem; min-height: 1rem; margin-top: 0.25rem; }
+  #screen-setup .btn-slot { padding: 0.4rem 0.5rem; font-size: 0.78rem; }
+  #screen-setup .slot-paytable { display: none; }
+  #screen-setup .slot-panel-lights { display: none; }
+  #screen-setup .slot-side { flex-basis: 34%; }
+}
+@media (max-height: 700px) {
+  #screen-setup .slot-paytable, #screen-setup .slot-panel-lights { display: none; }
+  #screen-setup .slot-reel { width: 40px; height: 48px; font-size: 1.4rem; }
+  #screen-setup .slot-machine { padding: 0.4rem 0.6rem 0.35rem; margin-bottom: 0.5rem; }
+}
+
+/* Slot-Maschine kompakt bei niedrigen Fenstern (Setup bleibt ohne Scrollen komplett sichtbar) */
+@media (max-height: 860px) {
+  #screen-setup .slot-machine { padding: 0.45rem 0.75rem 0.45rem; margin-bottom: 0.6rem; }
+  #screen-setup .slot-marquee { margin-bottom: 0.3rem; }
+  #screen-setup .slot-sign { font-size: 0.9rem; }
+  #screen-setup .slot-reel { width: 46px; height: 54px; font-size: 1.55rem; }
+  #screen-setup .slot-screen { padding: 0.35rem 0.4rem 0.3rem; }
+  #screen-setup .slot-result { font-size: 0.72rem; min-height: 1rem; }
+  #screen-setup .slot-paytable { display: none; }
+  #screen-setup .slot-panel-lights { display: none; }
+  #screen-setup .btn-slot { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+}
+
+/* Top-Zeile: Lobby + Slot-Maschine auf breiten Screens nebeneinander */
+@media (min-width: 1024px) {
+  #screen-setup .top-row { display: flex; gap: 1rem; align-items: stretch; width: 100%; max-width: 1200px; margin: 0 auto 1rem; }
+  #screen-setup .top-row .online-card { flex: 1.15 1 0; max-width: none; margin: 0; }
+  #screen-setup .top-row .slot-machine { flex: 1 1 0; max-width: none; margin: 0; }
+  #screen-setup .top-row .slot-body { height: calc(100% - 1.4rem); }
+  #screen-setup .top-row .slot-screen { display: flex; flex-direction: column; justify-content: center; }
+}
+/* In der Online-Lobby braucht der Slot keinen Platz */
+#app.online-lobby .slot-machine { display: none; }
+/* Bei niedrigen Fenstern den Spielmodus-Block ausblenden (Setup passt ohne Scrollen) */
+@media (max-height: 860px) {
+  #screen-setup .setup-grid .setup-card:last-child h3:last-of-type { display: none; }
+  #screen-setup .setup-grid .setup-card:last-child .hint { display: none; }
+}
+
+/* Handy: Slot ultra-kompakt (Marquee aus, kleine Walzen), Lobby-Zeile kompakter */
+@media (max-width: 600px) {
+  #screen-setup .slot-marquee { display: none; }
+  #screen-setup .slot-machine { padding: 0.35rem 0.5rem; margin-bottom: 0.5rem; }
+  #screen-setup .slot-body { gap: 0.4rem; align-items: center; }
+  #screen-setup .slot-reel { width: 32px; height: 38px; font-size: 1.1rem; }
+  #screen-setup .slot-reels { gap: 0.3rem; }
+  #screen-setup .slot-screen { padding: 0.3rem 0.3rem 0.25rem; }
+  #screen-setup .slot-result { font-size: 0.6rem; min-height: 0.8rem; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #screen-setup .btn-slot { padding: 0.35rem 0.4rem; font-size: 0.7rem; letter-spacing: 0.5px; }
+  #screen-setup .slot-side { flex-basis: 30%; }
+  #lobby-entry .row { flex: 1 1 55%; }
+  #lobby-entry .lobby-actions.lobby-create { flex: 1 1 40%; }
+  #screen-setup .player-item { min-height: 24px; }
+}
+
+/* Handy: Karteninhalte fein verdichtet, damit alles (inkl. Slot) ohne Scrollen passt */
+@media (max-width: 600px) {
+  #screen-setup .setup-grid .setup-card:last-child .row.check {
+    padding: 0.06rem 0.35rem; font-size: 0.58rem; margin-bottom: 0.1rem; line-height: 1.1;
+  }
+  #screen-setup .setup-grid .setup-card:last-child .row.check input { width: 13px; height: 13px; margin-right: 0.25rem; }
+  #screen-setup .setup-grid .setup-card:last-child h3 { font-size: 0.72rem; margin-bottom: 0.25rem; }
+  #screen-setup .player-list { gap: 0.15rem; }
+  #screen-setup .player-item { min-height: 22px; padding: 0.04rem 0.3rem; }
+  #screen-setup .player-avatar { width: 20px; height: 20px; font-size: 0.62rem; }
+  #screen-setup .player-name { font-size: 0.74rem; }
+  #screen-setup .setup-card:nth-child(2) .row { margin-bottom: 0.12rem; }
+  #screen-setup .setup-card:nth-child(2) select { padding: 0.15rem 0.2rem; font-size: 0.68rem; }
+  #screen-setup .setup-card:nth-child(2) .row > span { font-size: 0.64rem; }
+}
+
+/* Handy: Hero-CTA aus (Start-Button unten reicht) + letzte Feinheiten */
+@media (max-width: 600px) {
+  #screen-setup .hero-main { display: none; }
+  #screen-setup .slot-result { font-size: 0.55rem; }
+  #screen-setup .setup-actions .btn { padding: 0.3rem 0.25rem; font-size: 0.68rem; }
+  #screen-setup .setup-actions { flex-shrink: 0; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.05rem 0.3rem; font-size: 0.56rem; margin-bottom: 0.08rem; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check input { width: 12px; height: 12px; }
+}

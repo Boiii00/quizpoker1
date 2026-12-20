@@ -46,6 +46,7 @@
         
       </header>
 
+      <div class="top-row">
       <!-- ========== ONLINE-LOBBY ========== -->
       <div class="setup-card online-card">
         <h3>Online-Lobby</h3>
@@ -86,6 +87,34 @@
             <button id="btn-leave-lobby" class="btn btn-ghost">Lobby verlassen</button>
           </div>
         </div>
+      </div>
+
+      <!-- ========== SLOT-MASCHINE ========== -->
+      <div class="slot-machine" id="slot-machine">
+        <div class="slot-marquee"><span class="marquee-bulbs"></span><span class="slot-sign">♠ JACKPOT ♠</span><span class="marquee-bulbs"></span></div>
+        <div class="slot-body">
+          <div class="slot-screen">
+            <div class="slot-reels">
+              <span class="slot-reel" id="slot-reel-0">♠</span>
+              <span class="slot-winline" aria-hidden="true"></span>
+              <span class="slot-reel" id="slot-reel-1">7</span>
+              <span class="slot-reel" id="slot-reel-2">♥</span>
+            </div>
+            <div id="slot-result" class="slot-result">Drehen und auf 3 Gleiche hoffen – 777 ist der Mega-Jackpot!</div>
+          </div>
+          <div class="slot-side">
+            <button id="btn-slot-spin" class="btn btn-slot">▶ Drehen</button>
+            <div class="slot-paytable" aria-hidden="true">
+              <span><b>7 7 7</b> +10.000</span>
+              <span><b>💎💎💎</b> +5.000</span>
+              <span><b>3× gleich</b> +1.000</span>
+              <span><b>Paar</b> +100</span>
+            </div>
+            <div class="slot-panel-lights"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+
       </div>
 
       <div class="setup-grid">
@@ -359,15 +388,6 @@
       <div class="modal-card">
         <div class="pause-seal">PAUSE</div>
         <h3>Pause</h3>
-        <div class="slot-machine">
-          <div class="slot-marquee"><span class="marquee-bulbs"></span><span class="slot-sign">♠ JACKPOT ♠</span><span class="marquee-bulbs"></span></div>
-          <div class="slot-screen">
-            <div class="slot-reels"><span class="slot-reel">♠</span><span class="slot-reel">7</span><span class="slot-reel">♥</span></div>
-            <div id="slot-result" class="slot-result">3 Gleiche = +5.000 Jackpot!</div>
-          </div>
-          <button id="btn-slot-spin" class="btn btn-slot">▶ Drehen</button>
-          <div class="slot-panel-lights"><span></span><span></span><span></span></div>
-        </div>
         <div class="music-controls">
           <div class="music-row">
             <span>🎵 Musik</span>
