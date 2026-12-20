@@ -2243,3 +2243,44 @@ body { -webkit-touch-callout: none; }
   #screen-setup .setup-grid .setup-card:last-child .hint { font-size: 0.66rem; }
   .hero-strip { margin-top: 0.45rem; }
 }
+
+/* ============================================================
+   Casino-Live II: Deal-Flip, Zug-Timer-Balken, Hero-Chips,
+   Pot-Puls, Ticker-Hoverpause.
+   ============================================================ */
+/* Fragekarte wird wie eine Karte ausgeteilt (Flip-Animation) */
+#screen-game .question-card {
+  animation: dealFlip 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both, cardGlow 3.6s 0.6s ease-in-out infinite, holoShift 10s ease-in-out infinite alternate;
+}
+@keyframes dealFlip {
+  from { transform: perspective(900px) rotateY(78deg) scale(0.85); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
+}
+/* Zug-Fortschrittsbalken am aktiven Sitz */
+#screen-game .player-seat::after {
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: -7px; height: 4px;
+  border-radius: 99px; opacity: 0; transition: opacity 250ms ease;
+  background: linear-gradient(90deg, #D4AF37, #2fe3b0);
+  transform: scaleX(var(--p, 1)); transform-origin: left center;
+}
+#screen-game .player-seat.active-turn::after { opacity: 1; }
+/* Pot-Zähler pulsiert bei Änderung */
+#screen-game .pot-display.pot-bump { animation: potBump 0.45s ease; }
+@keyframes potBump { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
+/* Schwebende Chips in der Helden-Leiste */
+.hero-strip { overflow: visible; }
+.hero-chip {
+  position: absolute; z-index: 3; pointer-events: none;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 1.3rem; color: #fff;
+  border: 3px dashed rgba(255,255,255,0.9);
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,0.18), 0 8px 18px rgba(0,0,0,0.5);
+  animation: chipBob 3.4s ease-in-out infinite;
+}
+.hero-chip.chip-a { left: 12px; top: -16px; background: radial-gradient(circle at 38% 32%, #e8a63d, #9a5b12 72%); }
+.hero-chip.chip-b { right: 12px; top: -12px; background: radial-gradient(circle at 38% 32%, #2bb3a3, #0d6e63 72%); animation-delay: 0.9s; }
+@media (max-width: 600px) { .hero-chip { width: 36px; height: 36px; font-size: 1.05rem; } }
+/* Ticker pausiert bei Hover */
+.ticker-track:hover { animation-play-state: paused; }
