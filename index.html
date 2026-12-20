@@ -359,6 +359,12 @@
       <div class="modal-card">
         <div class="pause-seal">PAUSE</div>
         <h3>Pause</h3>
+        <div class="slot-machine">
+          <div class="slot-title">🎰 Glücksspiel</div>
+          <div class="slot-reels"><span class="slot-reel">♠</span><span class="slot-reel">♥</span><span class="slot-reel">♦</span></div>
+          <button id="btn-slot-spin" class="btn btn-primary btn-slot">Spielen</button>
+          <div id="slot-result" class="slot-result">3 Gleiche = +5.000 Jackpot!</div>
+        </div>
         <div class="music-controls">
           <div class="music-row">
             <span>🎵 Musik</span>
@@ -366,6 +372,7 @@
           </div>
           <input type="range" id="music-volume" class="music-slider" min="0" max="100" value="60" aria-label="Musik-Lautstärke">
         </div>
+        <p class="keys-hint">Tastatur: F Fold · C Check/Call · R Raise · A All-in · Doppelklick aufs Spielfeld = Reaktion 🎰</p>
         <button id="btn-resume" class="btn btn-primary">Weiterspielen</button>
         <button id="btn-reset-used" class="btn btn-ghost">Fragen-Verlauf zurücksetzen</button>
         <button id="btn-quit-setup" class="btn btn-ghost">Zum Setup</button>
