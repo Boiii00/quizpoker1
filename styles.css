@@ -1864,7 +1864,10 @@ body { font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; f
 }
 @media (max-width: 600px) and (max-height: 700px) {
   #screen-setup .player-item { min-height: 28px; padding: 0.15rem 0.35rem; }
-  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.1rem 0.45rem; font-size: 0.64rem; margin-bottom: 0.15rem; line-height: 1.15; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.08rem 0.45rem; font-size: 0.62rem; margin-bottom: 0.12rem; line-height: 1.15; }
+  #screen-setup .player-item { min-height: 26px; padding: 0.08rem 0.35rem; }
+  .jackpot { flex-direction: row; align-items: baseline; gap: 0.5rem; }
+  .hero-main { padding: 0.45rem 0.8rem; }
   #screen-setup .setup-header .logo { font-size: 1.15rem; }
   #screen-setup .online-card { padding: 0.5rem 0.65rem; margin-bottom: 0.5rem; }
   #lobby-entry { gap: 0.3rem; }
@@ -2119,4 +2122,124 @@ body { -webkit-touch-callout: none; }
   width: 20px; height: 20px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ffe98a, #B5922E 72%);
   border: 2px dashed rgba(255,255,255,0.85);
+}
+
+/* ============================================================
+   Online-Casino-Lobby: Navy-Glow-Background, Heldenleiste
+   mit Jackpot + Ticker, Navy-Glas-Karten.
+   ============================================================ */
+#screen-setup {
+  background-color: #070b14;
+  background-image:
+    radial-gradient(ellipse 55% 40% at 12% 0%, rgba(123,92,255,0.16), transparent 62%),
+    radial-gradient(ellipse 60% 45% at 88% 8%, rgba(43,179,163,0.12), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% -6%, rgba(255,215,0,0.10), transparent 62%),
+    radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,0.45) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Ctext x='10' y='36' font-size='24' fill='%23ffffff' fill-opacity='0.04'%3E%E2%99%A0%3C/text%3E%3Ctext x='52' y='78' font-size='20' fill='%23ffd700' fill-opacity='0.045'%3E%E2%99%A5%3C/text%3E%3C/svg%3E");
+}
+/* Helden-Leiste: Ticker + Jackpot/CTA + Stats */
+.hero-strip {
+  max-width: 620px; margin: 0.7rem auto 0;
+  border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(212,175,55,0.4);
+  background: linear-gradient(120deg, rgba(24,18,48,0.92), rgba(10,14,24,0.94) 55%, rgba(16,12,28,0.92));
+  box-shadow: 0 18px 44px rgba(0,0,0,0.5), 0 0 34px rgba(123,92,255,0.14), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+.hero-ticker { height: 22px; display: flex; align-items: center; overflow: hidden; border-bottom: 1px solid rgba(212,175,55,0.16); }
+.ticker-track {
+  white-space: nowrap; width: max-content;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 1.2px; color: #cbb26a;
+  animation: tickerScroll 28s linear infinite;
+}
+@keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.hero-main { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.55rem 1rem; }
+.jackpot { display: flex; flex-direction: column; line-height: 1.1; }
+.jackpot-label { font-size: 0.62rem; font-weight: 800; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
+#jackpot-amount {
+  font-family: 'Rajdhani', sans-serif; font-size: 1.65rem; font-weight: 800; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffe98a, #D4AF37 60%, #9a7b1e);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#jackpot-amount.jackpot-flash { animation: jackpotFlash 500ms ease; }
+@keyframes jackpotFlash { 0% { filter: brightness(1); } 40% { filter: brightness(1.7); } 100% { filter: brightness(1); } }
+.hero-start-btn { padding: 0.65rem 1.5rem; font-size: 0.98rem; letter-spacing: 1px; animation: ctaGlow 2.4s ease-in-out infinite; }
+@keyframes ctaGlow {
+  0%,100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(90,65,10,0.35), 0 0 14px rgba(212,175,55,0.35); }
+  50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(90,65,10,0.35), 0 0 30px rgba(212,175,55,0.65); }
+}
+/* Stats als untere Zeile der Helden-Leiste integrieren */
+#screen-setup .hero-strip .setup-stats {
+  margin: 0; max-width: none; border: none; border-top: 1px solid rgba(212,175,55,0.18);
+  border-radius: 0; background: rgba(0,0,0,0.22); box-shadow: none;
+}
+/* Karten im Navy-Glas-Look */
+#screen-setup .setup-card {
+  background: linear-gradient(165deg, rgba(22,28,44,0.92), rgba(10,14,24,0.94));
+  border-color: rgba(140,160,210,0.16);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+#screen-setup .online-card {
+  background-image: linear-gradient(120deg, rgba(34,20,52,0.94), rgba(18,12,30,0.96));
+  background-color: #1a1128;
+  border-color: rgba(170,130,255,0.30);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.5), 0 0 26px rgba(123,92,255,0.12), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+/* Aktive Kategorie-Pills: Gold-Verlauf, dunkle Schrift */
+#screen-setup .setup-grid .setup-card:last-child .row.check:has(input:checked) {
+  background: linear-gradient(180deg, #D4AF37, #B5922E);
+  border-color: rgba(120,92,20,0.6);
+  color: #111315; font-weight: 800;
+}
+#screen-setup .setup-grid .setup-card:last-child .row.check:has(input:checked) input { accent-color: #3a2d08; }
+
+@media (max-height: 800px) {
+  .hero-ticker { display: none; }
+}
+@media (max-width: 600px) {
+  .hero-main { flex-direction: column; gap: 0.45rem; padding: 0.55rem 0.8rem; }
+  .hero-start-btn { width: 100%; }
+  #jackpot-amount { font-size: 1.45rem; }
+}
+
+/* Handy: Ticker aus (spart Höhe, damit Spielmodus-Text komplett sichtbar bleibt) */
+@media (max-width: 600px) {
+  .hero-ticker { display: none; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.22rem 0.55rem; font-size: 0.74rem; margin-bottom: 0.25rem; }
+}
+
+/* Handy: Helden-Leiste einzeilig (Jackpot links, Button rechts) – spart Höhe für den Spielmodus-Text */
+@media (max-width: 600px) {
+  .hero-main { flex-direction: row; }
+  .hero-start-btn { width: auto; }
+  #jackpot-amount { font-size: 1.2rem; }
+  .hero-main { padding: 0.4rem 0.8rem; }
+  #lobby-entry .lobby-actions .btn { padding: 0.4rem 0.3rem; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.1rem 0.45rem; }
+}
+
+/* Handy: Spielerzeilen + Kategorie-Pillen kompakt (8 Spieler + alle Kategorien + Hinweis passen) */
+@media (max-width: 600px) {
+  #screen-setup .player-item { min-height: 26px; padding: 0.12rem 0.35rem; }
+  #screen-setup .player-avatar { width: 24px; height: 24px; font-size: 0.8rem; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.16rem 0.5rem; margin-bottom: 0.18rem; }
+  #screen-setup .online-card > h3 { font-size: 0.8rem; margin-bottom: 0.3rem; }
+}
+
+/* Handy: letzte Höhen-Reserven, damit auch der Spielmodus-Text ins Bild passt */
+@media (max-width: 600px) {
+  .screen { padding: 0.6rem 0.7rem calc(0.6rem + env(safe-area-inset-bottom, 0px)); }
+  #screen-setup .online-card > h3 { display: none; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.12rem 0.5rem; }
+  .hero-main { padding: 0.4rem 0.8rem; }
+}
+
+/* Handy: Kategorie-Pillen kompakt (Spielmodus-Text passt komplett in die Karte) */
+@media (max-width: 600px) {
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.08rem 0.45rem; font-size: 0.62rem; margin-bottom: 0.12rem; }
+  #screen-setup .setup-grid .setup-card:last-child .hint { font-size: 0.68rem; }
+  #screen-setup .player-item { min-height: 24px; padding: 0.08rem 0.35rem; }
+  #screen-setup .player-avatar { width: 22px; height: 22px; }
+  #screen-setup .btn-start { height: 48px; }
+  #screen-setup .setup-grid .setup-card:last-child .hint { font-size: 0.66rem; }
+  .hero-strip { margin-top: 0.45rem; }
 }
