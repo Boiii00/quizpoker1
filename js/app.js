@@ -482,12 +482,46 @@ function renderPlayers() {
   });
 }
 
-function updatePotDisplay() {
-  let html = engine.pot.toLocaleString();
-  if (engine.sidePots && engine.sidePots.length > 0) {
-    html += ' <span class="sidepot-hint">+ ' + engine.sidePots.map(sp => sp.amount.toLocaleString()).join(' + ') + '</span>';
+/* Chip-Partikel-Explosion (Aktionen & Gewinne) */
+function burstChips(x, y, colors, count = 16) {
+  if (!x || !y) return;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'chip-particle';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 50 + Math.random() * 130;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--dy', (Math.sin(angle) * dist - 60) + 'px');
+    el.style.setProperty('--rot', (180 + Math.random() * 360) + 'deg');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
   }
-  $('pot-amount').innerHTML = html;
+}
+
+let displayedPot = 0;
+let potAnimId = null;
+function updatePotDisplay() {
+  const el = $('pot-amount');
+  if (!el) return;
+  const target = engine.pot;
+  const suffix = (engine.sidePots && engine.sidePots.length > 0)
+    ? ' <span class="sidepot-hint">+ ' + engine.sidePots.map(sp => sp.amount.toLocaleString()).join(' + ') + '</span>'
+    : '';
+  if (potAnimId) cancelAnimationFrame(potAnimId);
+  const from = displayedPot;
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / 450);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = Math.round(from + (target - from) * eased);
+    el.innerHTML = val.toLocaleString() + suffix;
+    if (t < 1) potAnimId = requestAnimationFrame(step);
+    else displayedPot = target;
+  };
+  potAnimId = requestAnimationFrame(step);
 }
 
 function updateActionButtons() {
@@ -596,6 +630,22 @@ function initRaiseSlider() {
   });
 }
 
+function burstAtCurrentSeat(action) {
+  if (!engine || engine.currentPlayerIndex < 0) return;
+  const seat = document.querySelectorAll('.player-seat')[engine.currentPlayerIndex];
+  if (!seat) return;
+  const r = seat.getBoundingClientRect();
+  const gold = '#d4af37';
+  const palette = {
+    FOLD: ['#8a8f98', '#c9ced6'],
+    CHECK: ['#00d084', gold],
+    CALL: ['#00d084', gold],
+    RAISE: ['#4da6ff', gold],
+    ALL_IN: ['#b366ff', gold, '#ff5a76']
+  }[action] || [gold];
+  burstChips(r.left + r.width / 2, r.top + 30, palette, action === ACTIONS.ALL_IN ? 30 : 14);
+}
+
 function act(action, amount = 0) {
   $('raise-overlay').classList.add('hidden');
   if (netMode === 'host' && awayMap.size > 0) {
@@ -605,6 +655,7 @@ function act(action, amount = 0) {
   }
   if (netMode === 'guest') {
     if (gamePaused) { audio.error(); $('game-message').textContent = '⏸️ Spiel pausiert – warte auf Spieler…'; return; }
+    burstAtCurrentSeat(action);
     net.sendToHost({ type: 'action', playerId: netMyId, action, amount });
     return;
   }
@@ -615,6 +666,7 @@ function act(action, amount = 0) {
     return;
   }
   logDebug('Aktion ausgeführt', action, 'Spieler:', currentActivePlayerId?.name, 'Phase:', engine.phase);
+  burstAtCurrentSeat(action);
   if (netMode === 'host') autoFoldTimedOut();
   saveState();
   renderGame();
@@ -752,6 +804,7 @@ function showReveal(alreadyRevealed = false) {
   if (!alreadyRevealed) engine.revealAnswers();
 
   $('showdown-reveal').classList.add('active');
+  burstChips(window.innerWidth / 2, window.innerHeight * 0.35, ['#d4af37', '#ffe98a', '#00d084', '#ff5a76'], 36);
   const correct = String(q.answer) + (q.unit ? ' ' + q.unit : '');
   $('reveal-answer').textContent = 'Richtige Antwort: ' + correct;
   $('reveal-fact').textContent = q.fact || '';
@@ -824,6 +877,7 @@ function showFoldResult() {
   if (!q) return;
 
   $('showdown-reveal').classList.add('active');
+  burstChips(window.innerWidth / 2, window.innerHeight * 0.35, ['#d4af37', '#ffe98a', '#00d084', '#ff5a76'], 36);
   const correct = String(q.answer) + (q.unit ? ' ' + q.unit : '');
   $('reveal-answer').textContent = 'Richtige Antwort: ' + correct;
   $('reveal-fact').textContent = q.fact || '';
@@ -895,6 +949,7 @@ function finishRound() {
 /* ---------- Game Over ---------- */
 function showGameOver() {
   clearSession();
+  burstChips(window.innerWidth / 2, window.innerHeight * 0.3, ['#d4af37', '#ffe98a', '#00d084', '#b366ff', '#ff5a76'], 60);
   const winner = engine.getWinner();
   showScreen('gameover');
   $('gameover-winner').textContent = winner
@@ -1433,6 +1488,7 @@ function expireAnswersLocal() {
   renderGame();
 }
 
+let lastTickSec = -1;
 function updateAnswerTimer() {
   const bar = $('answer-timer');
   if (!bar || !engine) return;
@@ -1447,6 +1503,12 @@ function updateAnswerTimer() {
   const fill = $('answer-timer-fill');
   if (fill) fill.style.width = Math.round((remain / 90000) * 100) + '%';
   bar.classList.toggle('urgent', remain <= 15000 && remain > 0);
+  const wholeSec = Math.ceil(remain / 1000);
+  if (remain <= 10000 && remain > 0 && wholeSec !== lastTickSec) {
+    lastTickSec = wholeSec;
+    if (audio && audio._tone) audio._tone(1150, 'square', 0.05, undefined, 0.05);
+  }
+  if (remain > 10000) lastTickSec = -1;
   if (remain <= 0 && netMode !== 'guest') expireAnswersLocal();
 }
 setInterval(updateAnswerTimer, 250);
@@ -1534,6 +1596,23 @@ net.onDisconnect = (conn) => {
 
 /* ---------- Init ---------- */
 window.addEventListener('DOMContentLoaded', async () => {
+  // Cursor-Glanz + 3D-Tilt auf Karten (nur Hover-Geräte, Bewegung respektiert)
+  document.addEventListener('pointermove', (e) => {
+    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+    document.documentElement.style.setProperty('--my', e.clientY + 'px');
+  }, { passive: true });
+  if (window.matchMedia('(hover: hover)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.setup-card, .question-card, .gameover-card').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-2px)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+  }
+
   // Einladungslink ?room=CODE vorbefüllen
   const roomParam = new URLSearchParams(location.search).get('room');
   if (roomParam) {
