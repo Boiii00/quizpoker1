@@ -1805,9 +1805,14 @@ body { font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; f
   border: 1px solid rgba(212,175,55,0.20);
   background: rgba(255,255,255,0.025);
   border-radius: 999px;
-  padding: 0.4rem 0.75rem;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.82rem;
   transition: background 180ms ease, border-color 180ms ease;
   cursor: pointer;
+}
+@media (min-width: 768px) {
+  #screen-setup .setup-grid .setup-card:last-child { gap: 0.45rem; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check:first-of-type { flex-basis: 100%; }
 }
 #screen-setup .setup-grid .setup-card:last-child .row.check:hover { border-color: rgba(212,175,55,0.45); }
 #screen-setup .setup-grid .setup-card:last-child .row.check:has(input:checked) {
@@ -1983,3 +1988,32 @@ body { font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; f
   70% { opacity: 1; }
   100% { transform: translate(var(--dx, 60px), var(--dy, -70px)) rotate(var(--rot, 200deg)) scale(0.35); opacity: 0; }
 }
+
+/* ============================================================
+   Hauptseite im Spiel-Look: Filz-Pattern, Eck-♣ auf Karten,
+   Suit-Überschriften, Eck-Chips (wie im Spielscreen).
+   ============================================================ */
+#screen-setup {
+  background-color: #06402a;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255,240,180,0.10), transparent 62%),
+    radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.38) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Ctext x='10' y='36' font-size='24' fill='%23ffffff' fill-opacity='0.05'%3E%E2%99%A0%3C/text%3E%3Ctext x='52' y='78' font-size='20' fill='%23ffd700' fill-opacity='0.055'%3E%E2%99%A5%3C/text%3E%3C/svg%3E");
+}
+/* Karten wie die dunkle Fragenkarte im Spiel: Goldrand + ♣ in zwei Ecken */
+#screen-setup .setup-card::before {
+  display: block; content: "♣";
+  position: absolute; top: 0.5rem; left: 0.85rem;
+  width: auto; height: auto; background: none;
+  color: rgba(212,160,60,0.7); font-size: 0.95rem; line-height: 1;
+}
+#screen-setup .setup-card::after {
+  display: block; content: "♣";
+  position: absolute; right: 0.85rem; bottom: 0.45rem;
+  color: rgba(212,160,60,0.7); font-size: 0.95rem; line-height: 1; pointer-events: none;
+}
+/* Überschriften mit Suit-Akzenten wie die Hinweis-Balken */
+#screen-setup .setup-card h3::before { content: "♠ "; color: rgba(212,160,60,0.6); font-size: 0.8em; }
+#screen-setup .setup-card h3::after { content: " ♠"; color: rgba(212,160,60,0.6); font-size: 0.8em; }
+/* Deko-Chips in den unteren Ecken (wie im Spiel) */
+#screen-setup .corner-chip { bottom: 104px; }
