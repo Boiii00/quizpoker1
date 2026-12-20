@@ -1905,3 +1905,23 @@ body { font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; f
   #screen-setup .setup-grid .setup-card:last-child .hint { display: none; }
   #screen-setup .setup-grid .setup-card:last-child h3:last-of-type { display: none; }
 }
+
+/* Beschreibungstexte wieder sichtbar + Link/Action kompakt auf Handys */
+/* Lobby-Modus: Grid fuellt die Hoehe (keine leere Flaeche unten, Karten gleich hoch) */
+#app.online-lobby .setup-grid { flex: 1 1 auto; align-items: stretch; }
+@media (max-width: 600px) {
+  #app.online-lobby #lobby-status { display: block; }
+  #screen-setup .setup-grid .setup-card:last-child .hint { display: block; font-size: 0.72rem; line-height: 1.35; }
+  #screen-setup .setup-grid .setup-card:last-child h3:last-of-type { display: block; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check { padding: 0.14rem 0.5rem; font-size: 0.7rem; margin-bottom: 0.15rem; }
+  #screen-setup .setup-grid .setup-card:last-child .row.check input { width: 16px; height: 16px; }
+  #screen-setup .setup-card:nth-child(2) .row.check > span { white-space: normal; overflow: visible; text-overflow: clip; }
+  #app.online-lobby #lobby-room .row > span { display: none; }
+  #lobby-link { font-size: 0.76rem; }
+  #app.online-lobby .lobby-actions.column { flex-direction: column; }
+  #app.online-lobby .lobby-actions.column .btn { min-width: 0; }
+}
+@media (max-height: 800px) {
+  #screen-setup .setup-grid .setup-card:last-child .hint { display: block; }
+  #screen-setup .setup-grid .setup-card:last-child h3:last-of-type { display: block; }
+}
